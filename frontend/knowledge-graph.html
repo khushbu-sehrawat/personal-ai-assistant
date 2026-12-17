@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS — Knowledge Graph</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#090909;color:#eee;font-family:Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+.layout{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.sidebar{background:#101010;border-right:1px solid #292929;padding:28px 18px}
+.brand{font-size:21px;font-weight:bold;letter-spacing:4px;margin:5px 10px}
+.subbrand{font-size:10px;color:#777;letter-spacing:2px;margin:8px 10px 40px}
+.nav-label{font-size:10px;color:#666;letter-spacing:2px;margin:25px 10px 12px}
+.nav-link{display:block;color:#999;text-decoration:none;padding:12px;border-radius:7px;font-size:13px;margin-bottom:5px}
+.nav-link:hover,.nav-link.active{background:#222;color:#fff}
+main{padding:32px;min-width:0}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.eyebrow{font-size:10px;color:#888;letter-spacing:2px;margin-bottom:9px}
+h1{font-size:30px;font-weight:500}
+.status{border:1px solid #333;border-radius:20px;padding:8px 12px;color:#aaa;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat{background:#111;border:1px solid #292929;border-radius:9px;padding:18px}
+.stat-label{font-size:10px;color:#888;margin-bottom:12px}
+.stat-value{font-size:26px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+input{background:#111;border:1px solid #333;color:#fff;border-radius:7px;padding:11px;outline:none;min-width:180px}
+input:focus{border-color:#888}
+button{background:#eee;color:#090909;border:1px solid #eee;border-radius:7px;padding:10px 13px;font-size:11px}
+button.secondary{background:#151515;color:#ddd;border-color:#383838}
+button:hover{opacity:.8}
+.threshold{display:flex;align-items:center;gap:9px;color:#999;font-size:11px;margin-left:auto}
+input[type=range]{min-width:90px;width:120px;padding:0;accent-color:white}
+.graph-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px}
+.graph-panel,.detail-panel{background:#101010;border:1px solid #292929;border-radius:10px;overflow:hidden}
+.panel-heading{padding:15px;border-bottom:1px solid #292929;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.panel-heading h2{font-size:13px;font-weight:500}
+.panel-heading span{font-size:10px;color:#777}
+.graph-canvas{height:570px;position:relative;overflow:hidden;background-image:radial-gradient(#292929 1px,transparent 1px);background-size:24px 24px}
+svg{width:100%;height:100%;display:block}
+.edge{stroke:#555;stroke-width:1.3;opacity:.65}
+.edge-label{fill:#888;font-size:9px}
+.node{cursor:pointer}
+.node circle{fill:#171717;stroke:#aaa;stroke-width:1.5;transition:.2s}
+.node:hover circle,.node.selected circle{fill:#eee;stroke:#fff}
+.node text{fill:#ddd;font-size:11px;text-anchor:middle;pointer-events:none}
+.node.selected text,.node:hover text{fill:#fff;font-weight:bold}
+.empty{height:100%;display:grid;place-items:center;color:#777;font-size:12px;text-align:center;padding:20px;line-height:1.8}
+.detail-content{padding:16px}
+.detail-title{font-size:16px;line-height:1.5;margin-bottom:12px}
+.detail-copy{color:#999;font-size:11px;line-height:1.8;margin-bottom:16px}
+.detail-list{display:grid;gap:8px;margin:12px 0}
+.related-item{padding:10px;background:#191919;border:1px solid #303030;border-radius:6px}
+.related-item strong{font-size:11px;display:block;margin-bottom:5px}
+.related-item span{font-size:10px;color:#888}
+.detail-content button{width:100%;margin-top:10px}
+.message{font-size:11px;color:#aaa;min-height:18px;margin:12px 0}
+.legend{display:flex;gap:18px;flex-wrap:wrap;padding:13px 15px;border-top:1px solid #292929;color:#888;font-size:10px}
+.legend span{display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:#aaa}
+.footer{font-size:10px;color:#666;margin-top:15px;line-height:1.7}
+@media(max-width:950px){.graph-layout{grid-template-columns:1fr}.detail-panel{min-height:200px}}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.sidebar{padding:15px;border-right:0;border-bottom:1px solid #292929}.subbrand,.nav-label{display:none}.sidebar nav{display:flex;flex-wrap:wrap;margin-top:14px}.nav-link{margin:0}main{padding:20px 14px}.stats{grid-template-columns:1fr}.graph-canvas{height:450px}.threshold{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+    <div class="brand">JARVIS</div>
+    <div class="subbrand">PERSONAL INTELLIGENCE</div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+        <a class="nav-link" href="/">Dashboard</a>
+        <a class="nav-link" href="/workspace.html">Workspace</a>
+        <a class="nav-link" href="/workflows.html">Workflows</a>
+        <a class="nav-link" href="/command.html">Command Centre</a>
+        <a class="nav-link" href="/research.html">Research</a>
+        <a class="nav-link" href="/knowledge.html">Knowledge Library</a>
+        <a class="nav-link active" href="/knowledge-graph.html">Knowledge Graph</a>
+    </nav>
+</aside>
+
+<main>
+    <header class="header">
+        <div>
+            <div class="eyebrow">INTELLIGENCE / RELATIONSHIPS</div>
+            <h1>Knowledge Graph</h1>
+        </div>
+        <div class="status" id="connection">Connecting...</div>
+    </header>
+
+    <section class="stats">
+        <div class="stat">
+            <div class="stat-label">KNOWLEDGE NODES</div>
+            <div class="stat-value" id="nodeCount">—</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">CONNECTIONS</div>
+            <div class="stat-value" id="edgeCount">—</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">ISOLATED NODES</div>
+            <div class="stat-value" id="isolatedCount">—</div>
+        </div>
+    </section>
+
+    <div class="toolbar">
+        <input id="conceptInput" placeholder="Find a concept...">
+        <button id="conceptButton">Explore concept</button>
+        <button class="secondary" id="refreshButton">Refresh graph</button>
+        <label class="threshold">
+            Connection threshold
+            <input type="range" id="threshold" min="0" max="50" value="8">
+            <span id="thresholdValue">0.08</span>
+        </label>
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <section class="graph-layout">
+        <div class="graph-panel">
+            <div class="panel-heading">
+                <h2>Relationship map</h2>
+                <span id="graphInfo">Waiting for data</span>
+            </div>
+            <div class="graph-canvas" id="graphCanvas">
+                <div class="empty">Loading knowledge graph...</div>
+            </div>
+            <div class="legend">
+                <span><i class="dot"></i> Research report</span>
+                <span>Lines represent shared concepts</span>
+                <span>Click a node to inspect it</span>
+            </div>
+        </div>
+
+        <aside class="detail-panel">
+            <div class="panel-heading">
+                <h2>Node details</h2>
+                <span>INSPECT</span>
+            </div>
+            <div class="detail-content" id="details">
+                <div class="detail-copy">
+                    Select a node in the graph to inspect its relationships.
+                </div>
+            </div>
+        </aside>
+    </section>
+
+    <p class="footer">
+        Connections are calculated using shared keywords in saved research.
+        They indicate textual similarity, not verified factual relationships.
+    </p>
+</main>
+</div>
+
+<script>
+const API = "/api/knowledge";
+
+const state = {
+    nodes: [],
+    edges: [],
+    selectedId: null
+};
+
+const $ = id => document.getElementById(id);
+
+async function request(url) {
+    const response = await fetch(url);
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+function showMessage(message) {
+    $("message").textContent = message;
+}
+
+function escapeSvgText(value) {
+    return String(value || "").slice(0, 32);
+}
+
+function calculatePositions(nodes, width, height) {
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const radius = Math.min(width, height) * 0.34;
+
+    return nodes.map((node, index) => {
+        const angle = (2 * Math.PI * index / Math.max(nodes.length, 1)) - Math.PI / 2;
+
+        return {
+            ...node,
+            x: centerX + radius * Math.cos(angle),
+            y: centerY + radius * Math.sin(angle)
+        };
+    });
+}
+
+function svgElement(name, attributes = {}) {
+    const element = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        name
+    );
+
+    Object.entries(attributes).forEach(([key, value]) => {
+        element.setAttribute(key, value);
+    });
+
+    return element;
+}
+
+function renderGraph() {
+    const canvas = $("graphCanvas");
+    canvas.replaceChildren();
+
+    if (!state.nodes.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No research reports found. Save reports to begin building your knowledge graph.";
+        canvas.appendChild(empty);
+        return;
+    }
+
+    const width = Math.max(canvas.clientWidth, 320);
+    const height = Math.max(canvas.clientHeight, 320);
+
+    const svg = svgElement("svg", {
+        viewBox: `0 0 ${width} ${height}`,
+        role: "img",
+        "aria-label": "JARVIS knowledge relationship graph"
+    });
+
+    const positioned = calculatePositions(state.nodes, width, height);
+    const positionMap = new Map(
+        positioned.map(node => [node.id, node])
+    );
+
+    state.edges.forEach(edge => {
+        const source = positionMap.get(edge.source);
+        const target = positionMap.get(edge.target);
+
+        if (!source || !target) return;
+
+        svg.appendChild(svgElement("line", {
+            x1: source.x,
+            y1: source.y,
+            x2: target.x,
+            y2: target.y,
+            class: "edge"
+        }));
+    });
+
+    positioned.forEach(node => {
+        const group = svgElement("g", {
+            class: `node ${state.selectedId === node.id ? "selected" : ""}`,
+            transform: `translate(${node.x},${node.y})`,
+            tabindex: "0",
+            role: "button",
+            "aria-label": `Open ${node.label}`
+        });
+
+        const circle = svgElement("circle", {
+            r: Math.max(13, Math.min(22, 12 + node.label.length * 0.25))
+        });
+
+        const text = svgElement("text", {
+            y: 36
+        });
+
+        text.textContent = escapeSvgText(node.label);
+
+        group.append(circle, text);
+
+        group.addEventListener("click", () => selectNode(node.id));
+        group.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                selectNode(node.id);
+            }
+        });
+
+        svg.appendChild(group);
+    });
+
+    canvas.appendChild(svg);
+}
+
+async function selectNode(id) {
+    state.selectedId = id;
+    renderGraph();
+
+    const node = state.nodes.find(item => item.id === id);
+    if (!node) return;
+
+    const details = $("details");
+    details.replaceChildren();
+
+    const title = document.createElement("h3");
+    title.className = "detail-title";
+    title.textContent = node.label;
+
+    const description = document.createElement("p");
+    description.className = "detail-copy";
+    description.textContent = `Category: ${node.type || "Research"} · Saved: ${node.createdAt ? new Date(node.createdAt).toLocaleDateString("en-IN") : "Unknown"}`;
+
+    const tags = document.createElement("p");
+    tags.className = "detail-copy";
+    tags.textContent = `Tags: ${(node.tags || []).join(", ") || "None"}`;
+
+    const relatedHeading = document.createElement("p");
+    relatedHeading.className = "eyebrow";
+    relatedHeading.textContent = "RELATED REPORTS";
+
+    const list = document.createElement("div");
+    list.className = "detail-list";
+    list.textContent = "Loading relationships...";
+
+    const openButton = document.createElement("button");
+    openButton.textContent = "Open full report";
+    openButton.addEventListener("click", () => {
+        window.location.href = `/knowledge.html`;
+    });
+
+    details.append(title, description, tags, relatedHeading, list, openButton);
+
+    try {
+        const data = await request(
+            `${API}/${encodeURIComponent(id)}/related?limit=10`
+        );
+
+        list.replaceChildren();
+
+        if (!data.results || !data.results.length) {
+            list.appendChild(
+                document.createTextNode("No related reports found.")
+            );
+            return;
+        }
+
+        data.results.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "related-item";
+
+            const name = document.createElement("strong");
+            name.textContent = item.title;
+
+            const info = document.createElement("span");
+            info.textContent = `Similarity: ${(item.score * 100).toFixed(1)}% · Shared: ${(item.sharedConcepts || []).slice(0, 5).join(", ")}`;
+
+            card.append(name, info);
+            list.appendChild(card);
+        });
+    } catch (error) {
+        list.textContent = error.message;
+    }
+}
+
+async function loadGraph() {
+    $("connection").textContent = "Loading...";
+
+    try {
+        const threshold = Number($("threshold").value) / 100;
+
+        const data = await request(
+            `${API}/graph?threshold=${threshold}`
+        );
+
+        state.nodes = data.nodes || [];
+        state.edges = data.edges || [];
+
+        const stats = data.statistics || {};
+
+        $("nodeCount").textContent = stats.nodes ?? state.nodes.length;
+        $("edgeCount").textContent = stats.connections ?? state.edges.length;
+        $("isolatedCount").textContent = stats.isolatedNodes ?? 0;
+
+        $("graphInfo").textContent =
+            `${state.nodes.length} nodes · ${state.edges.length} connections`;
+
+        $("connection").textContent = "Connected";
+
+        if (
+            state.selectedId &&
+            !state.nodes.some(node => node.id === state.selectedId)
+        ) {
+            state.selectedId = null;
+        }
+
+        renderGraph();
+
+        if (state.selectedId) {
+            selectNode(state.selectedId);
+        } else {
+            $("details").textContent =
+                "Select a node in the graph to inspect its relationships.";
+        }
+
+        showMessage("");
+
+    } catch (error) {
+        $("connection").textContent = "API unavailable";
+        $("graphCanvas").replaceChildren();
+
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = error.message;
+
+        $("graphCanvas").appendChild(empty);
+        showMessage("Check that the knowledge API is connected.");
+    }
+}
+
+async function exploreConcept() {
+    const concept = $("conceptInput").value.trim();
+
+    if (!concept) {
+        showMessage("Enter a concept to explore.");
+        return;
+    }
+
+    try {
+        const data = await request(
+            `${API}/concept/${encodeURIComponent(concept)}`
+        );
+
+        showMessage(
+            `${data.total || 0} report(s) contain the exact concept "${concept}".`
+        );
+
+        if (data.results && data.results.length) {
+            state.selectedId = data.results[0].id;
+            renderGraph();
+            await selectNode(state.selectedId);
+        }
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+$("refreshButton").addEventListener("click", loadGraph);
+$("conceptButton").addEventListener("click", exploreConcept);
+
+$("conceptInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") exploreConcept();
+});
+
+$("threshold").addEventListener("input", () => {
+    $("thresholdValue").textContent =
+        (Number($("threshold").value) / 100).toFixed(2);
+});
+
+$("threshold").addEventListener("change", loadGraph);
+
+let resizeTimer;
+
+window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(renderGraph, 150);
+});
+
+loadGraph();
+</script>
+</body>
+</html>

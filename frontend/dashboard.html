@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS | Command Centre</title>
+<style>
+:root {
+    --bg:#090909;
+    --panel:#111;
+    --panel2:#151515;
+    --border:#252525;
+    --text:#f2f2f2;
+    --muted:#858585;
+    --soft:#bdbdbd;
+    --green:#a4d6ae;
+    --red:#e18c8c;
+}
+*{box-sizing:border-box}
+body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+    width:235px;background:#0d0d0d;border-right:1px solid var(--border);
+    padding:27px 17px;display:flex;flex-direction:column;gap:28px;
+}
+.brand{font-size:21px;font-weight:700;letter-spacing:4px}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:7px}
+.nav-label{font-size:10px;color:#666;letter-spacing:2px;margin:0 0 10px 9px}
+.nav a{
+    display:block;color:#aaa;text-decoration:none;padding:12px 11px;
+    border-radius:8px;font-size:13px;margin:3px 0;
+}
+.nav a:hover,.nav a.active{background:#1b1b1b;color:white}
+.sidebar-bottom{margin-top:auto;color:#666;font-size:11px;line-height:1.8}
+main{flex:1;min-width:0;padding:32px 38px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:32px}
+.eyebrow{font-size:10px;color:#777;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:27px;margin:8px 0 5px;font-weight:600}
+.subtitle{font-size:13px;color:var(--muted)}
+.status-pill{
+    border:1px solid var(--border);padding:9px 13px;border-radius:30px;
+    color:var(--muted);font-size:11px;white-space:nowrap;
+}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#666;margin-right:7px}
+.dot.online{background:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:20px}
+.card{
+    background:var(--panel);border:1px solid var(--border);
+    border-radius:12px;padding:19px;min-width:0;
+}
+.metric-label{font-size:11px;color:var(--muted)}
+.metric-value{font-size:29px;margin:14px 0 5px;font-weight:600}
+.metric-note{font-size:11px;color:#777}
+.section-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:15px;margin-bottom:18px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.section-head h2{font-size:14px;font-weight:600;margin:0}
+.section-head a{font-size:11px;color:#999;text-decoration:none}
+.section-head a:hover{color:white}
+.list{display:flex;flex-direction:column;gap:9px}
+.list-item{
+    background:var(--panel2);border:1px solid #202020;border-radius:8px;
+    padding:12px;display:flex;justify-content:space-between;gap:12px;
+    align-items:center;font-size:12px;
+}
+.item-title{color:#ddd;overflow-wrap:anywhere}
+.item-meta{font-size:10px;color:#777;margin-top:5px}
+.tag{font-size:10px;color:#aaa;border:1px solid #333;border-radius:20px;padding:5px 8px;white-space:nowrap}
+.empty{font-size:12px;color:#777;padding:17px 4px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.quick-link{
+    display:block;text-decoration:none;color:var(--text);
+    background:var(--panel);border:1px solid var(--border);
+    border-radius:10px;padding:17px;transition:.2s;
+}
+.quick-link:hover{background:#191919;border-color:#555;transform:translateY(-2px)}
+.quick-icon{font-size:19px;margin-bottom:13px}
+.quick-title{font-size:12px;font-weight:600}
+.quick-desc{font-size:10px;color:#777;margin-top:6px;line-height:1.5}
+.footer{font-size:10px;color:#555;margin-top:27px}
+button{
+    background:#eee;color:#111;border:0;border-radius:7px;
+    padding:9px 13px;font-weight:600;font-size:11px;cursor:pointer
+}
+button:hover{background:#ccc}
+@media(max-width:1050px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .quick-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:750px){
+    .sidebar{width:62px;padding:20px 8px}
+    .brand{font-size:0;text-align:center}
+    .brand:before{content:"J";font-size:20px}
+    .brand small,.nav-label,.nav a span,.sidebar-bottom{display:none}
+    .nav a{text-align:center;font-size:17px;padding:12px 4px}
+    main{padding:23px 15px}
+    .section-grid{grid-template-columns:1fr}
+    h1{font-size:23px}
+}
+@media(max-width:430px){
+    .grid{gap:8px}
+    .card{padding:13px}
+    .metric-value{font-size:24px}
+    .quick-grid{gap:8px}
+    .quick-link{padding:13px}
+    .status-pill{font-size:0}
+    .status-pill .dot{margin:0}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">JARVIS<small>PERSONAL INTELLIGENCE</small></div>
+
+        <div class="nav">
+            <p class="nav-label">WORKSPACE</p>
+            <a class="active" href="dashboard.html">◫ <span>Command Centre</span></a>
+            <a href="index.html">◉ <span>Chat Assistant</span></a>
+            <a href="agent.html">⌘ <span>AI Agent</span></a>
+            <a href="workflows.html">↗ <span>Workflows</span></a>
+        </div>
+
+        <div class="nav">
+            <p class="nav-label">INTELLIGENCE</p>
+            <a href="knowledge.html">◇ <span>Knowledge</span></a>
+            <a href="knowledge-graph.html">⌘ <span>Knowledge Graph</span></a>
+            <a href="research.html">⌕ <span>Research</span></a>
+        </div>
+
+        <div class="nav">
+            <p class="nav-label">CONTROL</p>
+            <a href="approvals.html">✓ <span>Approvals</span></a>
+            <a href="command.html">⌁ <span>Commands</span></a>
+            <a href="workspace.html">▤ <span>Workspace</span></a>
+        </div>
+
+        <div class="sidebar-bottom">
+            JARVIS PERSONAL SYSTEM<br>
+            Local workspace · v1.7.0
+        </div>
+    </aside>
+
+    <main>
+        <div class="topbar">
+            <div>
+                <div class="eyebrow">PERSONAL AI SYSTEM / OVERVIEW</div>
+                <h1>Command Centre</h1>
+                <div class="subtitle">Your systems, tasks and intelligence in one place.</div>
+            </div>
+            <div class="status-pill" id="systemBadge"><span class="dot" id="statusDot"></span><span id="systemText">CONNECTING</span></div>
+        </div>
+
+        <section class="grid">
+            <div class="card">
+                <div class="metric-label">SYSTEM STATUS</div>
+                <div class="metric-value" id="systemMetric">—</div>
+                <div class="metric-note">Backend connection</div>
+            </div>
+            <div class="card">
+                <div class="metric-label">ACTIVE TASKS</div>
+                <div class="metric-value" id="taskMetric">—</div>
+                <div class="metric-note">Tasks in your workspace</div>
+            </div>
+            <div class="card">
+                <div class="metric-label">REMINDERS</div>
+                <div class="metric-value" id="reminderMetric">—</div>
+                <div class="metric-note">Saved reminders</div>
+            </div>
+            <div class="card">
+                <div class="metric-label">WORKFLOWS</div>
+                <div class="metric-value" id="workflowMetric">—</div>
+                <div class="metric-note">Recorded workflows</div>
+            </div>
+        </section>
+
+        <section class="section-grid">
+            <div class="card">
+                <div class="section-head">
+                    <h2>Tasks</h2>
+                    <a href="workspace.html">Open workspace ↗</a>
+                </div>
+                <div class="list" id="taskList"><div class="empty">Loading tasks...</div></div>
+            </div>
+
+            <div class="card">
+                <div class="section-head">
+                    <h2>Pending approvals</h2>
+                    <a href="approvals.html">Manage ↗</a>
+                </div>
+                <div class="list" id="approvalList"><div class="empty">Loading approvals...</div></div>
+            </div>
+        </section>
+
+        <section class="section-grid">
+            <div class="card">
+                <div class="section-head">
+                    <h2>Recent workflows</h2>
+                    <a href="workflows.html">View all ↗</a>
+                </div>
+                <div class="list" id="workflowList"><div class="empty">Loading workflows...</div></div>
+            </div>
+
+            <div class="card">
+                <div class="section-head">
+                    <h2>System information</h2>
+                    <button id="refreshButton">Refresh</button>
+                </div>
+                <div class="list" id="systemInfo">
+                    <div class="list-item"><span class="item-title">Assistant</span><span class="tag">JARVIS</span></div>
+                    <div class="list-item"><span class="item-title">Version</span><span class="tag">1.7.0</span></div>
+                    <div class="list-item"><span class="item-title">API</span><span class="tag" id="apiInfo">Checking...</span></div>
+                    <div class="list-item"><span class="item-title">Last refreshed</span><span class="tag" id="lastRefresh">—</span></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-head">
+            <h2>Quick access</h2>
+        </div>
+        <section class="quick-grid">
+            <a class="quick-link" href="index.html">
+                <div class="quick-icon">◉</div>
+                <div class="quick-title">Talk to JARVIS</div>
+                <div class="quick-desc">Open your assistant and continue a conversation.</div>
+            </a>
+            <a class="quick-link" href="agent.html">
+                <div class="quick-icon">⌘</div>
+                <div class="quick-title">Launch AI Agent</div>
+                <div class="quick-desc">Turn goals into structured action plans.</div>
+            </a>
+            <a class="quick-link" href="research.html">
+                <div class="quick-icon">⌕</div>
+                <div class="quick-title">Research Centre</div>
+                <div class="quick-desc">Explore and manage research work.</div>
+            </a>
+            <a class="quick-link" href="knowledge.html">
+                <div class="quick-icon">◇</div>
+                <div class="quick-title">Knowledge Library</div>
+                <div class="quick-desc">Access your saved knowledge.</div>
+            </a>
+        </section>
+
+        <div class="footer">JARVIS · PERSONAL INTELLIGENCE SYSTEM · LOCAL DASHBOARD</div>
+    </main>
+</div>
+
+<script>
+const API = "http://localhost:3000";
+
+async function request(path) {
+    const response = await fetch(API + path);
+    if (!response.ok) throw new Error("Request failed: " + path);
+    return response.json();
+}
+
+function getArray(data, possibleKeys = []) {
+    if (Array.isArray(data)) return data;
+    for (const key of possibleKeys) {
+        if (Array.isArray(data?.[key])) return data[key];
+    }
+    return [];
+}
+
+function setText(id, value) {
+    document.getElementById(id).textContent = value;
+}
+
+function makeItem(title, detail, status) {
+    const row = document.createElement("div");
+    row.className = "list-item";
+
+    const left = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "item-title";
+    name.textContent = title || "Untitled";
+    left.appendChild(name);
+
+    if (detail) {
+        const meta = document.createElement("div");
+        meta.className = "item-meta";
+        meta.textContent = detail;
+        left.appendChild(meta);
+    }
+
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = status || "Saved";
+
+    row.append(left, tag);
+    return row;
+}
+
+function showList(id, items, emptyMessage, mapper) {
+    const container = document.getElementById(id);
+    container.replaceChildren();
+
+    if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = emptyMessage;
+        container.appendChild(empty);
+        return;
+    }
+
+    items.slice(0, 5).forEach(item => container.appendChild(mapper(item)));
+}
+
+function displayStatus(data) {
+    const status = String(data?.status || "online").toLowerCase();
+    const online = status === "online" || status === "running";
+
+    setText("systemMetric", online ? "Online" : status);
+    setText("systemText", online ? "SYSTEM ONLINE" : "SYSTEM STATUS");
+    setText("apiInfo", "Connected");
+    document.getElementById("statusDot").classList.toggle("online", online);
+}
+
+async function loadDashboard() {
+    setText("systemText", "CONNECTING");
+
+    const results = await Promise.allSettled([
+        request("/api/status"),
+        request("/api/tasks"),
+        request("/api/reminders"),
+        request("/api/workflows"),
+        request("/api/agent/approvals")
+    ]);
+
+    const [statusResult, tasksResult, remindersResult, workflowsResult, approvalsResult] = results;
+
+    if (statusResult.status === "fulfilled") {
+        displayStatus(statusResult.value);
+    } else {
+        setText("systemMetric", "Offline");
+        setText("systemText", "API UNAVAILABLE");
+        setText("apiInfo", "Disconnected");
+        document.getElementById("statusDot").classList.remove("online");
+    }
+
+    const tasks = tasksResult.status === "fulfilled"
+        ? getArray(tasksResult.value, ["tasks", "data"])
+        : [];
+
+    const reminders = remindersResult.status === "fulfilled"
+        ? getArray(remindersResult.value, ["reminders", "data"])
+        : [];
+
+    const workflows = workflowsResult.status === "fulfilled"
+        ? getArray(workflowsResult.value, ["workflows", "data"])
+        : [];
+
+    const approvals = approvalsResult.status === "fulfilled"
+        ? getArray(approvalsResult.value, ["approvals", "pending", "executions", "data"])
+        : [];
+
+    setText("taskMetric", tasks.length);
+    setText("reminderMetric", reminders.length);
+    setText("workflowMetric", workflows.length);
+
+    showList("taskList", tasks, "No tasks found.", item =>
+        makeItem(item.title || item.name || item.description,
+            item.dueDate || item.due_date || "",
+            item.status || "Saved")
+    );
+
+    showList("approvalList", approvals, "No pending approvals.", item =>
+        makeItem(item.action || item.actionName || item.name || "Action approval",
+            item.createdAt || item.created_at || "",
+            item.status || "Pending")
+    );
+
+    showList("workflowList", workflows, "No workflows recorded yet.", item =>
+        makeItem(item.goal || item.name || item.id || "Workflow",
+            item.createdAt || item.created_at || "",
+            item.status || "Saved")
+    );
+
+    setText("lastRefresh", new Date().toLocaleTimeString());
+}
+
+document.getElementById("refreshButton").addEventListener("click", loadDashboard);
+loadDashboard();
+setInterval(loadDashboard, 30000);
+</script>
+</body>
+</html>
+

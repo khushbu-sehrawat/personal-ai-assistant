@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS | Approval Center</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#eee;font-family:Arial,sans-serif}
+header{padding:24px 7%;border-bottom:1px solid #292929;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;letter-spacing:3px}
+header span{color:#888;font-size:12px}
+main{max-width:1050px;margin:35px auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+button{background:#eee;color:#111;border:0;padding:10px 16px;border-radius:5px;cursor:pointer;font-weight:bold}
+button:hover{opacity:.8}
+button.reject{background:#333;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:25px 0}
+.stat,.panel,.card{background:#111;border:1px solid #292929;border-radius:9px;padding:18px}
+.stat small,.muted{color:#888}
+.stat strong{display:block;font-size:26px;margin-top:8px}
+h2{font-size:17px;margin:25px 0 14px}
+.card{margin-bottom:12px}
+.card-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tag{font-size:11px;color:#bbb;border:1px solid #444;padding:5px 8px;border-radius:20px}
+.description{color:#ccc;line-height:1.5;margin:14px 0}
+.meta{color:#777;font-size:12px;line-height:1.8}
+.actions{display:flex;gap:8px;margin-top:15px}
+.empty{padding:28px;text-align:center;color:#777;border:1px dashed #333;border-radius:8px}
+.history-row{padding:13px 0;border-bottom:1px solid #292929;font-size:13px;display:flex;justify-content:space-between;gap:12px}
+#error{color:#ff7777;margin:12px 0}
+@media(max-width:600px){.stats{grid-template-columns:1fr}.history-row{flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+  <h1>JARVIS</h1>
+  <span>APPROVAL CONTROL CENTER</span>
+</header>
+
+<main>
+  <div class="top">
+    <div>
+      <h2>Action approvals</h2>
+      <div class="muted">Review actions waiting for your permission.</div>
+    </div>
+    <button onclick="loadAll()">Refresh</button>
+  </div>
+
+  <div id="error"></div>
+
+  <section class="stats">
+    <div class="stat"><small>Pending</small><strong id="pendingCount">—</strong></div>
+    <div class="stat"><small>Approved</small><strong id="approvedCount">—</strong></div>
+    <div class="stat"><small>Rejected</small><strong id="rejectedCount">—</strong></div>
+  </section>
+
+  <h2>Waiting for approval</h2>
+  <section id="pendingList"><div class="empty">Loading approvals...</div></section>
+
+  <h2>Recent activity</h2>
+  <section class="panel" id="historyList">Loading history...</section>
+</main>
+
+<script>
+const API = "/api";
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+async function apiRequest(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || data.success === false) {
+    throw new Error(data.error || data.message || "Request failed.");
+  }
+
+  return data;
+}
+
+async function decide(id, decision) {
+  if (decision === "approve" &&
+      !confirm("Approve this action? It may execute immediately.")) return;
+
+  if (decision === "reject" &&
+      !confirm("Reject this action?")) return;
+
+  try {
+    await apiRequest(`${API}/approvals/${encodeURIComponent(id)}/decision`, {
+      method: "POST",
+      body: JSON.stringify({ decision })
+    });
+
+    await loadAll();
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+function showError(message) {
+  document.getElementById("error").textContent = message;
+}
+
+async function loadPending() {
+  const data = await apiRequest(`${API}/approvals`);
+  const approvals = data.approvals || [];
+
+  document.getElementById("pendingCount").textContent = approvals.length;
+
+  const container = document.getElementById("pendingList");
+
+  if (!approvals.length) {
+    container.innerHTML = '<div class="empty">No actions are waiting for approval.</div>';
+    return;
+  }
+
+  container.innerHTML = approvals.map(item => `
+    <article class="card">
+      <div class="card-top">
+        <strong>${escapeHTML(item.action)}</strong>
+        <span class="tag">${escapeHTML(item.status)}</span>
+      </div>
+      <div class="description">${escapeHTML(item.description)}</div>
+      <div class="meta">
+        Requested by: ${escapeHTML(item.requestedBy)}<br>
+        Created: ${escapeHTML(item.createdAt)}<br>
+        Expires: ${escapeHTML(item.expiresAt)}
+      </div>
+      <div class="actions">
+        <button onclick="decide('${escapeHTML(item.id)}','approve')">Approve</button>
+        <button class="reject" onclick="decide('${escapeHTML(item.id)}','reject')">Reject</button>
+      </div>
+    </article>
+  `).join("");
+}
+
+async function loadHistory() {
+  const data = await apiRequest(`${API}/approvals/history?limit=30`);
+  const history = data.history || [];
+
+  const approved = history.filter(item => item.status === "approved").length;
+  const rejected = history.filter(item => item.status === "rejected").length;
+
+  document.getElementById("approvedCount").textContent = approved;
+  document.getElementById("rejectedCount").textContent = rejected;
+
+  document.getElementById("historyList").innerHTML = history.length
+    ? history.map(item => `
+      <div class="history-row">
+        <span>${escapeHTML(item.action)} — ${escapeHTML(item.status)}</span>
+        <span class="muted">${escapeHTML(item.recordedAt)}</span>
+      </div>
+    `).join("")
+    : '<div class="muted">No approval activity yet.</div>';
+}
+
+async function loadAll() {
+  showError("");
+
+  try {
+    await Promise.all([loadPending(), loadHistory()]);
+  } catch (error) {
+    showError(error.message);
+    document.getElementById("pendingList").innerHTML =
+      '<div class="empty">Could not load approvals. Check the API connection.</div>';
+  }
+}
+
+loadAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS | Task Manager</title>
+    <link rel="stylesheet" href="task-manager.css">
+</head>
+<body>
+    <main class="app">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">PERSONAL ASSISTANT</p>
+                <h1>Task Manager<span>.</span></h1>
+                <p class="subtitle">Plan your work. Stay in control.</p>
+            </div>
+            <div class="status"><span></span> JARVIS ONLINE</div>
+        </header>
+
+        <section class="stats">
+            <article class="stat-card">
+                <p>Total tasks</p>
+                <h2 id="totalCount">0</h2>
+            </article>
+            <article class="stat-card">
+                <p>Pending</p>
+                <h2 id="pendingCount">0</h2>
+            </article>
+            <article class="stat-card">
+                <p>Completed</p>
+                <h2 id="completedCount">0</h2>
+            </article>
+        </section>
+
+        <section class="panel">
+            <h2>Create a task</h2>
+
+            <form id="taskForm">
+                <label for="title">Task title</label>
+                <input id="title" type="text" maxlength="300"
+                    placeholder="What needs to be done?" required>
+
+                <label for="description">Description</label>
+                <textarea id="description" maxlength="2000"
+                    placeholder="Add some details..."></textarea>
+
+                <div class="form-row">
+                    <div>
+                        <label for="priority">Priority</label>
+                        <select id="priority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="dueDate">Due date</label>
+                        <input id="dueDate" type="datetime-local">
+                    </div>
+                </div>
+
+                <button type="submit" id="submitButton">+ Add task</button>
+            </form>
+        </section>
+
+        <section class="task-section">
+            <div class="task-heading">
+                <div>
+                    <h2>Your tasks</h2>
+                    <p class="subtitle">Everything you need to get done.</p>
+                </div>
+
+                <select id="filter">
+                    <option value="all">All tasks</option>
+                    <option value="pending">Pending</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+
+            <p id="message" class="message"></p>
+            <div id="taskList" class="task-list"></div>
+        </section>
+    </main>
+
+    <script src="task-manager-client.js"></script>
+</body>
+</html>

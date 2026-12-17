@@ -1,0 +1,922 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS — Knowledge Library</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #090909;
+            color: #f5f5f5;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 240px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: #101010;
+            border-right: 1px solid #262626;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            margin: 5px 10px 8px;
+        }
+
+        .brand-subtitle {
+            color: #777;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin: 0 10px 42px;
+        }
+
+        .nav-label {
+            color: #666;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin: 24px 10px 12px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 12px;
+            margin-bottom: 5px;
+            border-radius: 7px;
+            color: #999;
+            text-decoration: none;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #202020;
+            color: white;
+        }
+
+        .sidebar-footer {
+            margin-top: 55px;
+            padding: 12px;
+            color: #666;
+            font-size: 11px;
+            line-height: 1.8;
+            border-top: 1px solid #262626;
+        }
+
+        main {
+            padding: 36px 42px;
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 34px;
+        }
+
+        .eyebrow {
+            color: #888;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: clamp(25px, 4vw, 34px);
+            font-weight: 500;
+            letter-spacing: -1px;
+        }
+
+        .status {
+            border: 1px solid #303030;
+            color: #aaa;
+            border-radius: 20px;
+            padding: 8px 13px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: #111;
+            border: 1px solid #292929;
+            border-radius: 10px;
+            padding: 21px;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 11px;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 29px;
+            font-weight: 500;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        h2 {
+            font-size: 17px;
+            font-weight: 500;
+        }
+
+        .muted {
+            color: #777;
+            font-size: 11px;
+        }
+
+        .search-panel {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 150px 120px;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        input, select {
+            width: 100%;
+            background: #111;
+            color: white;
+            border: 1px solid #303030;
+            border-radius: 7px;
+            padding: 12px;
+            outline: none;
+            font-size: 12px;
+        }
+
+        input:focus, select:focus {
+            border-color: #888;
+        }
+
+        button {
+            border: 1px solid #444;
+            border-radius: 7px;
+            padding: 11px 14px;
+            background: #f1f1f1;
+            color: #090909;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #ccc;
+        }
+
+        button.secondary {
+            background: #151515;
+            border-color: #353535;
+            color: #ddd;
+        }
+
+        button.secondary:hover {
+            background: #242424;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .report-card {
+            background: #111;
+            border: 1px solid #292929;
+            border-radius: 10px;
+            padding: 19px;
+            min-width: 0;
+        }
+
+        .report-card:hover {
+            border-color: #555;
+        }
+
+        .report-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            color: #777;
+            font-size: 10px;
+            margin-bottom: 16px;
+        }
+
+        .report-card h3 {
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .report-summary {
+            color: #999;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-bottom: 17px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 17px;
+        }
+
+        .tag {
+            background: #202020;
+            color: #aaa;
+            padding: 5px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+        }
+
+        .report-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .report-actions button {
+            padding: 8px 10px;
+            font-size: 10px;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            border: 1px dashed #333;
+            border-radius: 10px;
+            color: #777;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .message {
+            color: #aaa;
+            font-size: 12px;
+            min-height: 20px;
+            margin: 12px 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .modal.open {
+            display: block;
+        }
+
+        .modal-content {
+            max-width: 850px;
+            margin: 30px auto;
+            background: #101010;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 28px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .modal-body {
+            color: #ccc;
+            font-size: 13px;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            margin: 20px 0;
+        }
+
+        .source-list {
+            display: grid;
+            gap: 9px;
+            margin-top: 12px;
+        }
+
+        .source-link {
+            color: #bbb;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .source-link:hover {
+            color: white;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 850px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid #262626;
+                padding: 15px;
+            }
+
+            .brand-subtitle,
+            .nav-label,
+            .sidebar-footer {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+                margin-top: 15px;
+            }
+
+            .nav-link {
+                margin: 0;
+            }
+
+            main {
+                padding: 25px 18px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-panel {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .search-panel input {
+                grid-column: 1 / -1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">JARVIS</div>
+        <div class="brand-subtitle">PERSONAL INTELLIGENCE</div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a class="nav-link" href="/">Dashboard</a>
+            <a class="nav-link" href="/workspace.html">Workspace</a>
+            <a class="nav-link" href="/workflows.html">Workflows</a>
+            <a class="nav-link" href="/command.html">Command Centre</a>
+            <a class="nav-link" href="/research.html">Research</a>
+            <a class="nav-link active" href="/knowledge.html">Knowledge Library</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            JARVIS KNOWLEDGE SYSTEM<br>
+            LOCAL KNOWLEDGE STORAGE
+        </div>
+    </aside>
+
+    <main>
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">INTELLIGENCE / KNOWLEDGE</div>
+                <h1>Knowledge Library</h1>
+            </div>
+
+            <div class="status" id="connectionStatus">
+                Connecting...
+            </div>
+        </header>
+
+        <section class="stats">
+            <div class="stat-card">
+                <div class="stat-label">RESEARCH REPORTS</div>
+                <div class="stat-value" id="reportCount">—</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">SOURCE REFERENCES</div>
+                <div class="stat-value" id="sourceCount">—</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">KNOWLEDGE TAGS</div>
+                <div class="stat-value" id="tagCount">—</div>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-heading">
+                <h2>Explore knowledge</h2>
+                <span class="muted" id="resultCount">Loading...</span>
+            </div>
+
+            <div class="search-panel">
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search your saved knowledge..."
+                >
+
+                <select id="depthFilter">
+                    <option value="">All depths</option>
+                    <option value="brief">Brief</option>
+                    <option value="detailed">Detailed</option>
+                    <option value="comprehensive">Comprehensive</option>
+                </select>
+
+                <button id="searchButton">Search</button>
+            </div>
+
+            <div class="message" id="message"></div>
+
+            <div class="report-grid" id="reportGrid">
+                <div class="empty-state">
+                    Loading your knowledge library...
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div class="modal" id="reportModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div>
+                <div class="eyebrow">KNOWLEDGE RECORD</div>
+                <h2 id="modalTitle">Report</h2>
+            </div>
+
+            <button class="secondary" id="closeModal">Close</button>
+        </div>
+
+        <div class="muted" id="modalMeta"></div>
+
+        <div class="modal-body" id="modalBody"></div>
+
+        <h3 style="font-size:13px;font-weight:500;">Source references</h3>
+        <div class="source-list" id="modalSources"></div>
+
+        <div class="modal-actions">
+            <button id="saveMemoryButton">Save to memory</button>
+            <button class="secondary" id="removeMemoryButton">
+                Remove from memory
+            </button>
+        </div>
+
+        <div class="message" id="modalMessage"></div>
+    </div>
+</div>
+
+<script>
+    const API = "/api/knowledge";
+
+    const elements = {
+        connection: document.getElementById("connectionStatus"),
+        reportCount: document.getElementById("reportCount"),
+        sourceCount: document.getElementById("sourceCount"),
+        tagCount: document.getElementById("tagCount"),
+        resultCount: document.getElementById("resultCount"),
+        searchInput: document.getElementById("searchInput"),
+        depthFilter: document.getElementById("depthFilter"),
+        searchButton: document.getElementById("searchButton"),
+        reportGrid: document.getElementById("reportGrid"),
+        message: document.getElementById("message"),
+        modal: document.getElementById("reportModal"),
+        modalTitle: document.getElementById("modalTitle"),
+        modalMeta: document.getElementById("modalMeta"),
+        modalBody: document.getElementById("modalBody"),
+        modalSources: document.getElementById("modalSources"),
+        modalMessage: document.getElementById("modalMessage"),
+        saveMemoryButton: document.getElementById("saveMemoryButton"),
+        removeMemoryButton: document.getElementById("removeMemoryButton")
+    };
+
+    let currentKnowledgeId = null;
+    let searchTimer = null;
+
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                ...(options.headers || {})
+            }
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.message || "Request failed.");
+        }
+
+        return data;
+    }
+
+    function showMessage(text, target = elements.message) {
+        target.textContent = text;
+    }
+
+    function createElement(tag, className, text) {
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        if (text !== undefined) {
+            element.textContent = text;
+        }
+
+        return element;
+    }
+
+    function formatDate(value) {
+        if (!value) return "Date unavailable";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Date unavailable";
+        }
+
+        return date.toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    async function loadOverview() {
+        const data = await apiRequest(`${API}/overview`);
+
+        const stats = data.statistics || {};
+
+        elements.reportCount.textContent =
+            stats.totalResearchReports ?? 0;
+
+        elements.sourceCount.textContent =
+            stats.totalSources ?? 0;
+
+        elements.tagCount.textContent =
+            stats.totalTags ?? 0;
+    }
+
+    async function loadLibrary() {
+        const query = elements.searchInput.value.trim();
+        const depth = elements.depthFilter.value;
+
+        elements.reportGrid.replaceChildren(
+            createElement("div", "empty-state", "Loading knowledge...")
+        );
+
+        try {
+            let data;
+
+            if (query) {
+                data = await apiRequest(
+                    `${API}/search?q=${encodeURIComponent(query)}&limit=10`
+                );
+            } else {
+                const params = new URLSearchParams();
+
+                params.set("limit", "50");
+
+                if (depth) {
+                    params.set("depth", depth);
+                }
+
+                data = await apiRequest(
+                    `${API}?${params.toString()}`
+                );
+            }
+
+            const reports = data.results || data.items || [];
+
+            renderReports(reports);
+
+            elements.resultCount.textContent =
+                `${reports.length} result${reports.length === 1 ? "" : "s"}`;
+
+            elements.connection.textContent = "Connected";
+            showMessage("");
+
+        } catch (error) {
+            elements.reportGrid.replaceChildren(
+                createElement(
+                    "div",
+                    "empty-state",
+                    error.message
+                )
+            );
+
+            elements.resultCount.textContent = "Unavailable";
+            elements.connection.textContent = "API unavailable";
+        }
+    }
+
+    function renderReports(reports) {
+        elements.reportGrid.replaceChildren();
+
+        if (!reports.length) {
+            elements.reportGrid.appendChild(
+                createElement(
+                    "div",
+                    "empty-state",
+                    "No saved knowledge found.\nSave a research report to start building your library."
+                )
+            );
+
+            return;
+        }
+
+        reports.forEach(report => {
+            const card = createElement("article", "report-card");
+
+            const meta = createElement("div", "report-meta");
+            meta.appendChild(
+                createElement("span", "", "RESEARCH")
+            );
+            meta.appendChild(
+                createElement(
+                    "span",
+                    "",
+                    formatDate(report.savedAt || report.researchedAt)
+                )
+            );
+
+            const title = createElement(
+                "h3",
+                "",
+                report.title || "Untitled report"
+            );
+
+            const summary = createElement(
+                "p",
+                "report-summary",
+                report.summary || "No summary available."
+            );
+
+            const tags = createElement("div", "tags");
+
+            (report.tags || []).forEach(tag => {
+                tags.appendChild(
+                    createElement("span", "tag", tag)
+                );
+            });
+
+            const actions = createElement("div", "report-actions");
+
+            const openButton = createElement("button", "", "Open report");
+
+            openButton.addEventListener("click", () => {
+                openReport(report.id);
+            });
+
+            const saveButton = createElement(
+                "button",
+                "secondary",
+                "Save to memory"
+            );
+
+            saveButton.addEventListener("click", () => {
+                saveMemory(report.id);
+            });
+
+            actions.append(openButton, saveButton);
+
+            card.append(meta, title, summary, tags, actions);
+            elements.reportGrid.appendChild(card);
+        });
+    }
+
+    async function openReport(id) {
+        try {
+            const data = await apiRequest(
+                `${API}/${encodeURIComponent(id)}`
+            );
+
+            if (!data.success || !data.item) {
+                throw new Error("Knowledge item not found.");
+            }
+
+            const item = data.item;
+
+            currentKnowledgeId = id;
+
+            elements.modalTitle.textContent =
+                item.title || "Untitled report";
+
+            elements.modalMeta.textContent =
+                `Saved ${formatDate(item.savedAt)} · ${item.depth || "Unknown depth"}`;
+
+            elements.modalBody.textContent =
+                item.fullContent || item.summary || "No report content.";
+
+            elements.modalSources.replaceChildren();
+
+            (item.sources || []).forEach(source => {
+                if (!source.url) return;
+
+                try {
+                    const url = new URL(source.url);
+
+                    if (!["http:", "https:"].includes(url.protocol)) {
+                        return;
+                    }
+
+                    const link = createElement(
+                        "a",
+                        "source-link",
+                        source.title || source.url
+                    );
+
+                    link.href = url.href;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+
+                    elements.modalSources.appendChild(link);
+                } catch {
+                    // Ignore invalid source URLs.
+                }
+            });
+
+            if (!elements.modalSources.children.length) {
+                elements.modalSources.appendChild(
+                    createElement("p", "muted", "No source references available.")
+                );
+            }
+
+            const memoryStatus = item.memoryStatus || {};
+
+            elements.saveMemoryButton.disabled =
+                memoryStatus.saved === true;
+
+            elements.removeMemoryButton.disabled =
+                memoryStatus.saved !== true;
+
+            elements.modal.classList.add("open");
+            showMessage("", elements.modalMessage);
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    }
+
+    async function saveMemory(id) {
+        try {
+            await apiRequest(
+                `${API}/${encodeURIComponent(id)}/memory`,
+                { method: "POST", body: JSON.stringify({}) }
+            );
+
+            showMessage("Saved to JARVIS memory.", elements.modalMessage);
+
+            if (currentKnowledgeId === id) {
+                await openReport(id);
+            }
+
+        } catch (error) {
+            showMessage(error.message, elements.modalMessage);
+        }
+    }
+
+    async function removeMemory() {
+        if (!currentKnowledgeId) return;
+
+        const confirmed = window.confirm(
+            "Remove this report from JARVIS memory? The original report will remain in the library."
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await apiRequest(
+                `${API}/${encodeURIComponent(currentKnowledgeId)}/memory`,
+                { method: "DELETE" }
+            );
+
+            showMessage(
+                "Removed from memory. The report remains saved.",
+                elements.modalMessage
+            );
+
+            await openReport(currentKnowledgeId);
+
+        } catch (error) {
+            showMessage(error.message, elements.modalMessage);
+        }
+    }
+
+    function closeModal() {
+        elements.modal.classList.remove("open");
+        currentKnowledgeId = null;
+    }
+
+    elements.searchButton.addEventListener("click", loadLibrary);
+
+    elements.searchInput.addEventListener("input", () => {
+        clearTimeout(searchTimer);
+
+        searchTimer = setTimeout(loadLibrary, 350);
+    });
+
+    elements.depthFilter.addEventListener("change", loadLibrary);
+
+    elements.saveMemoryButton.addEventListener("click", () => {
+        if (currentKnowledgeId) {
+            saveMemory(currentKnowledgeId);
+        }
+    });
+
+    elements.removeMemoryButton.addEventListener(
+        "click",
+        removeMemory
+    );
+
+    document.getElementById("closeModal")
+        .addEventListener("click", closeModal);
+
+    elements.modal.addEventListener("click", event => {
+        if (event.target === elements.modal) {
+            closeModal();
+        }
+    });
+
+    async function initialize() {
+        try {
+            await loadOverview();
+        } catch (error) {
+            elements.connection.textContent = "API unavailable";
+        }
+
+        await loadLibrary();
+    }
+
+    initialize();
+</script>
+</body>
+</html>

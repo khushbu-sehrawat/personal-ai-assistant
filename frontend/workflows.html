@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS — Workflow Control</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#f5f5f5;font-family:Inter,Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.layout{max-width:1100px;margin:auto;padding:28px 22px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292929;padding-bottom:20px}
+.logo{font-size:23px;font-weight:800;letter-spacing:3px}
+.logo span{color:#888}
+a{color:#aaa;text-decoration:none;font-size:13px}
+.status{color:#9c9;font-size:12px}
+h1{font-size:32px;margin:38px 0 8px}
+.subtitle{color:#929292;margin:0 0 28px}
+.panel{background:#111;border:1px solid #292929;border-radius:14px;padding:22px;margin-bottom:20px}
+.panel h2{font-size:17px;margin:0 0 16px}
+textarea{width:100%;min-height:115px;resize:vertical;background:#090909;color:white;border:1px solid #333;border-radius:9px;padding:15px;outline:none}
+textarea:focus,input:focus{border-color:#888}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{border:1px solid #444;border-radius:8px;padding:11px 17px;background:#eee;color:#111;font-weight:700}
+button.secondary{background:#171717;color:#eee}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hint{color:#777;font-size:12px;margin-top:12px}
+#message{margin:16px 0;color:#aaa;font-size:13px;white-space:pre-wrap}
+.step{display:flex;gap:15px;padding:16px 0;border-bottom:1px solid #292929}
+.step:last-child{border:0}
+.number{width:30px;height:30px;border:1px solid #555;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:#aaa}
+.step-title{font-weight:700;margin-bottom:6px}
+.step-description{font-size:13px;color:#999;line-height:1.6}
+.tag{font-size:10px;color:#aaa;border:1px solid #444;border-radius:20px;padding:4px 8px;display:inline-block;margin-top:8px}
+.hidden{display:none}
+.result{white-space:pre-wrap;color:#bbb;line-height:1.7;font-size:14px}
+footer{text-align:center;color:#555;font-size:11px;padding:25px}
+@media(max-width:600px){.layout{padding:18px 14px}h1{font-size:25px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<header>
+  <div class="logo">JARVIS<span>.</span></div>
+  <div>
+    <a href="/index.html">← Back to Assistant</a>
+    <div class="status" id="connection">Connecting...</div>
+  </div>
+</header>
+
+<h1>Workflow Control</h1>
+<p class="subtitle">Turn your goals into executable action plans.</p>
+
+<section class="panel">
+  <h2>01 / Define your goal</h2>
+  <textarea id="goal" placeholder="Example: Create a task to revise DBMS Unit 1 and another task to complete my Java practical file."></textarea>
+  <div class="actions">
+    <button id="planButton" onclick="createPlan()">Generate action plan</button>
+    <button class="secondary" onclick="clearWorkspace()">Clear</button>
+  </div>
+  <div class="hint">Gemini will analyse your goal and propose supported actions.</div>
+  <div id="message"></div>
+</section>
+
+<section class="panel hidden" id="planPanel">
+  <h2>02 / Review proposed actions</h2>
+  <div id="goalDescription" class="hint"></div>
+  <div id="steps"></div>
+  <div class="actions">
+    <button id="executeButton" onclick="executePlan()">Approve & execute</button>
+    <button class="secondary" onclick="clearWorkspace()">Discard plan</button>
+  </div>
+  <div class="hint">Nothing is executed until you approve this plan.</div>
+</section>
+
+<section class="panel hidden" id="resultPanel">
+  <h2>03 / Execution result</h2>
+  <div id="result" class="result"></div>
+</section>
+
+<footer>JARVIS PERSONAL AI SYSTEM · WORKFLOW ENGINE</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let currentPlan = null;
+let currentSession = localStorage.getItem("jarvis_workflow_session");
+
+if (!currentSession) {
+  currentSession = crypto.randomUUID();
+  localStorage.setItem("jarvis_workflow_session", currentSession);
+}
+
+async function api(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || data.success === false) {
+    throw new Error(data.error || "Request failed.");
+  }
+
+  return data;
+}
+
+async function checkConnection() {
+  try {
+    const data = await api("/api/status");
+    $("connection").textContent =
+      data.status === "online" ? "● Backend online" : "Backend unavailable";
+  } catch {
+    $("connection").textContent = "● Backend offline";
+  }
+}
+
+async function createPlan() {
+  const goal = $("goal").value.trim();
+
+  if (!goal) {
+    $("message").textContent = "Please enter a goal first.";
+    return;
+  }
+
+  $("planButton").disabled = true;
+  $("message").textContent = "JARVIS is analysing your goal...";
+
+  $("planPanel").classList.add("hidden");
+  $("resultPanel").classList.add("hidden");
+
+  try {
+    const data = await api("/api/workflows/plan", {
+      method: "POST",
+      body: JSON.stringify({ goal })
+    });
+
+    currentPlan = data.plan;
+
+    renderPlan(currentPlan);
+    $("message").textContent = "Your proposed plan is ready for review.";
+
+  } catch (error) {
+    $("message").textContent = "Planning failed: " + error.message;
+  } finally {
+    $("planButton").disabled = false;
+  }
+}
+
+function renderPlan(plan) {
+  $("goalDescription").textContent = plan.goal;
+  $("steps").innerHTML = "";
+
+  if (!plan.steps || !plan.steps.length) {
+    $("steps").textContent = plan.message || "No actions proposed.";
+    $("executeButton").disabled = true;
+  } else {
+    $("executeButton").disabled = false;
+
+    plan.steps.forEach((step, index) => {
+      const item = document.createElement("div");
+      item.className = "step";
+
+      const number = document.createElement("div");
+      number.className = "number";
+      number.textContent = index + 1;
+
+      const content = document.createElement("div");
+
+      const title = document.createElement("div");
+      title.className = "step-title";
+      title.textContent = step.input.title || step.action;
+
+      const description = document.createElement("div");
+      description.className = "step-description";
+      description.textContent =
+        step.input.description || step.input.dueAt || "Action proposed by JARVIS";
+
+      const tag = document.createElement("div");
+      tag.className = "tag";
+      tag.textContent = step.action;
+
+      content.append(title, description, tag);
+      item.append(number, content);
+      $("steps").appendChild(item);
+    });
+  }
+
+  $("planPanel").classList.remove("hidden");
+}
+
+async function executePlan() {
+  if (!currentPlan || !currentPlan.steps.length) return;
+
+  if (!confirm("Approve this workflow and execute its proposed actions?")) {
+    return;
+  }
+
+  $("executeButton").disabled = true;
+  $("message").textContent = "JARVIS is executing the approved workflow...";
+
+  try {
+    const data = await api("/api/workflows/execute", {
+      method: "POST",
+      body: JSON.stringify({
+        plan: currentPlan,
+        sessionId: currentSession
+      })
+    });
+
+    const result = data.result;
+
+    $("result").textContent =
+      JSON.stringify(result, null, 2);
+
+    $("resultPanel").classList.remove("hidden");
+    $("message").textContent = result.success
+      ? "Workflow execution completed."
+      : "Workflow execution encountered a problem.";
+
+    currentPlan = null;
+
+  } catch (error) {
+    $("message").textContent = "Execution failed: " + error.message;
+    $("executeButton").disabled = false;
+  }
+}
+
+function clearWorkspace() {
+  currentPlan = null;
+  $("goal").value = "";
+  $("message").textContent = "";
+  $("steps").innerHTML = "";
+  $("planPanel").classList.add("hidden");
+  $("resultPanel").classList.add("hidden");
+  $("executeButton").disabled = false;
+}
+
+checkConnection();
+</script>
+</body>
+</html>

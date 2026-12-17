@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS | Agent Workspace</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#090b10; --panel:#11151e; --panel2:#171d29;
+  --line:#252d3b; --text:#edf2fa; --muted:#8c98aa;
+  --accent:#75e0b1; --danger:#ff8585;
+}
+* { box-sizing:border-box }
+body {
+  margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+.layout { max-width:1050px; margin:auto; padding:34px 22px 70px }
+header { display:flex; justify-content:space-between; align-items:center; gap:15px }
+.brand { display:flex; align-items:center; gap:12px; font-weight:700; letter-spacing:2px }
+.orb {
+  width:38px; height:38px; border:1px solid #4b9d80; border-radius:50%;
+  display:grid; place-items:center; color:var(--accent);
+  box-shadow:0 0 22px #75e0b126;
+}
+.status { color:var(--accent); font-size:13px }
+.hero { margin:75px 0 30px }
+.eyebrow { color:var(--accent); font-size:12px; letter-spacing:2px }
+h1 { font-size:clamp(30px,5vw,48px); margin:12px 0 }
+p { color:var(--muted); line-height:1.6 }
+.panel {
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:18px; padding:22px; margin-top:20px;
+}
+textarea {
+  width:100%; min-height:125px; resize:vertical; border-radius:12px;
+  border:1px solid var(--line); background:#0b0f16; color:var(--text);
+  padding:16px; font:inherit; outline:none;
+}
+textarea:focus { border-color:#579e82 }
+button {
+  border:0; border-radius:10px; padding:12px 17px; cursor:pointer;
+  font-weight:650; font-size:14px;
+}
+button:disabled { opacity:.45; cursor:not-allowed }
+.primary { background:var(--accent); color:#07130e }
+.secondary { background:var(--panel2); color:var(--text); border:1px solid var(--line) }
+.danger { color:var(--danger); background:#321b20 }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px }
+.section-title { font-size:17px; margin:0 0 15px }
+.step {
+  border:1px solid var(--line); background:#0c1119;
+  border-radius:12px; padding:15px; margin-top:11px;
+}
+.step-head { display:flex; gap:12px; align-items:center }
+.number {
+  width:28px; height:28px; display:grid; place-items:center;
+  border-radius:8px; background:#1d342d; color:var(--accent);
+}
+.step-name { font-weight:650 }
+.step-data { color:var(--muted); font-size:13px; margin:10px 0 0 40px; white-space:pre-wrap; overflow-wrap:anywhere }
+.notice {
+  padding:13px 15px; border-radius:10px; background:#17251f;
+  color:var(--accent); margin-top:15px; line-height:1.5;
+}
+.error { background:#301a20; color:var(--danger) }
+.hidden { display:none }
+.meta { font-size:12px; color:var(--muted); margin-top:12px }
+footer { margin-top:45px; color:var(--muted); font-size:12px; text-align:center }
+@media(max-width:600px) {
+  .layout { padding:22px 14px 50px }
+  .hero { margin-top:55px }
+  .panel { padding:16px }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <header>
+    <div class="brand"><div class="orb">J</div> J A R V I S</div>
+    <div class="status">● AGENT WORKSPACE</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">PERSONAL AI SYSTEM</div>
+    <h1>Let's get things done.</h1>
+    <p>Tell JARVIS what you want to accomplish. It will prepare a plan for you to review before anything is executed.</p>
+  </section>
+
+  <section class="panel">
+    <h2 class="section-title">What should I do, Engineer?</h2>
+    <textarea id="goal" placeholder="Example: Create a task called Finish my Java practical file..."></textarea>
+    <div class="actions">
+      <button class="primary" id="planBtn">Create a plan ↗</button>
+      <button class="secondary" id="clearBtn">Clear</button>
+    </div>
+    <div class="meta">Planning does not execute actions. You stay in control.</div>
+  </section>
+
+  <section class="panel hidden" id="planPanel">
+    <h2 class="section-title">Proposed plan</h2>
+    <p id="planMessage"></p>
+    <div id="steps"></div>
+    <div class="notice hidden" id="planNotice"></div>
+    <div class="actions" id="confirmActions">
+      <button class="primary" id="confirmBtn">Confirm and execute</button>
+      <button class="secondary" id="cancelBtn">Cancel plan</button>
+    </div>
+    <div class="meta" id="expiry"></div>
+  </section>
+
+  <section class="panel hidden" id="resultPanel">
+    <h2 class="section-title">Execution report</h2>
+    <div id="resultMessage"></div>
+    <pre id="resultDetails" style="white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)"></pre>
+  </section>
+
+  <footer>JARVIS • Built by the Engineer • You approve actions before execution</footer>
+</div>
+
+<script>
+const API_URL = "http://localhost:3000";
+
+const goalInput = document.getElementById("goal");
+const planBtn = document.getElementById("planBtn");
+const confirmBtn = document.getElementById("confirmBtn");
+const planPanel = document.getElementById("planPanel");
+const resultPanel = document.getElementById("resultPanel");
+const planMessage = document.getElementById("planMessage");
+const stepsContainer = document.getElementById("steps");
+const planNotice = document.getElementById("planNotice");
+const confirmActions = document.getElementById("confirmActions");
+const expiry = document.getElementById("expiry");
+
+let activePlanId = null;
+let activeSessionId = null;
+
+function getSessionId() {
+  let id = localStorage.getItem("jarvis_agent_session");
+  if (!id) {
+    id = "jarvis-agent-" + crypto.randomUUID();
+    localStorage.setItem("jarvis_agent_session", id);
+  }
+  return id;
+}
+
+function showNotice(element, message, isError = false) {
+  element.textContent = message;
+  element.classList.remove("hidden", "error");
+  if (isError) element.classList.add("error");
+}
+
+function setBusy(button, busy, busyText, normalText) {
+  button.disabled = busy;
+  button.textContent = busy ? busyText : normalText;
+}
+
+function renderPlan(data) {
+  planPanel.classList.remove("hidden");
+  resultPanel.classList.add("hidden");
+  stepsContainer.replaceChildren();
+  planMessage.textContent = data.message || "Review the proposed actions below.";
+
+  const steps = data.plan?.steps || [];
+
+  steps.forEach((step, index) => {
+    const card = document.createElement("div");
+    card.className = "step";
+
+    const heading = document.createElement("div");
+    heading.className = "step-head";
+
+    const number = document.createElement("div");
+    number.className = "number";
+    number.textContent = String(index + 1);
+
+    const name = document.createElement("div");
+    name.className = "step-name";
+    name.textContent = step.action || "Action";
+
+    heading.append(number, name);
+    card.append(heading);
+
+    const details = document.createElement("div");
+    details.className = "step-data";
+    details.textContent = JSON.stringify(step.input || {}, null, 2);
+    card.append(details);
+
+    stepsContainer.append(card);
+  });
+
+  activePlanId = data.planId || null;
+  activeSessionId = data.sessionId || null;
+
+  if (data.requiresConfirmation && activePlanId) {
+    confirmActions.classList.remove("hidden");
+    confirmBtn.disabled = false;
+    expiry.textContent = data.expiresInSeconds
+      ? "This plan expires in " + Math.round(data.expiresInSeconds / 60) + " minutes."
+      : "";
+    planNotice.classList.add("hidden");
+  } else {
+    confirmActions.classList.add("hidden");
+    expiry.textContent = "";
+    showNotice(planNotice, data.message || "No actions are required.");
+  }
+}
+
+async function createPlan() {
+  const goal = goalInput.value.trim();
+  if (!goal) {
+    goalInput.focus();
+    return;
+  }
+
+  setBusy(planBtn, true, "Planning...", "Create a plan ↗");
+  planPanel.classList.add("hidden");
+  resultPanel.classList.add("hidden");
+
+  try {
+    const response = await fetch(API_URL + "/api/agent/plan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ goal, sessionId: getSessionId() })
+    });
+
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "JARVIS could not create a plan.");
+    }
+
+    renderPlan(data);
+  } catch (error) {
+    planPanel.classList.remove("hidden");
+    showNotice(planNotice, error.message, true);
+    confirmActions.classList.add("hidden");
+  } finally {
+    setBusy(planBtn, false, "Planning...", "Create a plan ↗");
+  }
+}
+
+async function confirmPlan() {
+  if (!activePlanId || !activeSessionId) return;
+
+  const accepted = window.confirm(
+    "JARVIS will now execute the actions shown in this plan. Continue?"
+  );
+  if (!accepted) return;
+
+  setBusy(confirmBtn, true, "Executing...", "Confirm and execute");
+
+  try {
+    const response = await fetch(API_URL + "/api/agent/confirm", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        planId: activePlanId,
+        sessionId: activeSessionId,
+        confirmed: true
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "Workflow execution failed.");
+    }
+
+    activePlanId = null;
+    confirmActions.classList.add("hidden");
+    expiry.textContent = "";
+
+    resultPanel.classList.remove("hidden");
+    const status = data.status || "completed";
+    document.getElementById("resultMessage").textContent =
+      data.message || "Execution finished: " + status;
+    document.getElementById("resultDetails").textContent =
+      JSON.stringify(data.workflow || data.execution || data, null, 2);
+
+    showNotice(planNotice, "Plan execution finished: " + status);
+    resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    showNotice(planNotice, error.message, true);
+  } finally {
+    confirmBtn.disabled = false;
+    confirmBtn.textContent = "Confirm and execute";
+  }
+}
+
+function cancelPlan() {
+  activePlanId = null;
+  activeSessionId = null;
+  planPanel.classList.add("hidden");
+  stepsContainer.replaceChildren();
+  planNotice.classList.add("hidden");
+  expiry.textContent = "";
+}
+
+planBtn.addEventListener("click", createPlan);
+confirmBtn.addEventListener("click", confirmPlan);
+document.getElementById("cancelBtn").addEventListener("click", cancelPlan);
+document.getElementById("clearBtn").addEventListener("click", () => {
+  goalInput.value = "";
+  cancelPlan();
+  resultPanel.classList.add("hidden");
+  goalInput.focus();
+});
+
+goalInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    createPlan();
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,786 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS — Research Library</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#eee;font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;padding:27px 17px;background:#0d0d0d;border-right:1px solid #252525;flex-shrink:0}
+.brand{font-size:21px;font-weight:bold;letter-spacing:4px;margin:5px 10px 8px}
+.subtitle{font-size:10px;color:#888;letter-spacing:2px;margin:0 10px 35px}
+.nav-label{font-size:10px;color:#666;letter-spacing:2px;margin:25px 10px 12px}
+.nav-link{display:block;text-decoration:none;color:#999;font-size:13px;padding:12px;border-radius:7px;margin-bottom:5px}
+.nav-link:hover,.nav-link.active{background:#202020;color:white}
+main{flex:1;min-width:0;padding:35px}
+.topbar,.library-heading{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.topbar{margin-bottom:28px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#888;margin-bottom:10px}
+h1{font-size:28px;margin:0}
+.connection{font-size:12px;color:#aaa}
+.connection:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#777;margin-right:8px}
+.connection.online:before{background:#ddd}
+.panel{background:#111;border:1px solid #252525;border-radius:11px;padding:21px;margin-bottom:19px}
+.panel-title{font-size:14px;font-weight:bold;margin-bottom:16px}
+.description{color:#888;font-size:12px;line-height:1.7;margin:0 0 18px}
+input,select,textarea{background:#090909;border:1px solid #333;color:#eee;border-radius:7px;padding:12px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:#888}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px}
+.filter-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{background:#fff;color:#000;border:1px solid #fff;padding:10px 14px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer}
+.btn:hover{background:#ddd}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.secondary{background:transparent;color:#eee;border-color:#444}
+.btn.danger{background:transparent;color:#e5a0a0;border-color:#663737}
+.btn.small{padding:7px 10px;font-size:10px}
+.count{font-size:11px;color:#888}
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.report-card{background:#0b0b0b;border:1px solid #292929;border-radius:9px;padding:16px;min-width:0}
+.report-title{font-size:13px;font-weight:bold;line-height:1.5;overflow-wrap:anywhere;margin-bottom:8px}
+.report-date{font-size:10px;color:#777;line-height:1.8;margin-bottom:12px}
+.report-preview{font-size:11px;color:#aaa;line-height:1.6;margin-bottom:13px;overflow-wrap:anywhere}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tag{font-size:10px;color:#ccc;background:#202020;border:1px solid #333;border-radius:20px;padding:5px 9px}
+.card-actions{display:flex;gap:7px;flex-wrap:wrap}
+.empty{padding:25px 5px;color:#777;font-size:12px;line-height:1.7}
+#reportPanel{display:none}
+.meta{white-space:pre-wrap;font-size:11px;color:#888;line-height:1.8;margin:12px 0 20px}
+.report-content{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#ddd;line-height:1.9}
+.sources{border-top:1px solid #333;margin-top:25px;padding-top:17px}
+.sources h3{font-size:13px}
+.source-link{display:block;color:#bbb;font-size:12px;margin:10px 0;overflow-wrap:anywhere}
+.editor{display:none;margin-top:14px;padding-top:13px;border-top:1px solid #333}
+.editor textarea{min-height:65px;resize:vertical;font-size:12px;margin-bottom:9px}
+.editor-note{font-size:10px;color:#777;margin-bottom:9px}
+.memory-status{font-size:10px;color:#aaa;margin:10px 0;line-height:1.6}
+.memory-status.saved{color:#ddd}
+.memory-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+#notice{display:none;padding:12px 15px;border:1px solid #444;border-radius:7px;margin-bottom:15px;font-size:12px;line-height:1.5;color:#ddd}
+#notice.error{border-color:#754444;color:#f0b0b0}
+@media(max-width:1000px){.filters{grid-template-columns:1fr 1fr}.report-grid{grid-template-columns:1fr}}
+@media(max-width:650px){
+.layout{display:block}
+.sidebar{width:100%;padding:15px;border-right:0;border-bottom:1px solid #252525}
+.subtitle{margin-bottom:15px}
+.nav-label{display:none}
+.sidebar nav{display:flex;gap:5px;overflow-x:auto}
+.nav-link{white-space:nowrap;margin:0;padding:10px}
+main{padding:22px 14px}
+.topbar{align-items:flex-start;flex-direction:column}
+h1{font-size:24px}
+.filters{grid-template-columns:1fr}
+.panel{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+<aside class="sidebar">
+    <div class="brand">JARVIS</div>
+    <div class="subtitle">PERSONAL AI SYSTEM</div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+        <a class="nav-link" href="index.html">Dashboard</a>
+        <a class="nav-link" href="workspace.html">Workspace</a>
+        <a class="nav-link" href="command.html">Command Centre</a>
+        <a class="nav-link" href="workflows.html">Workflows</a>
+        <a class="nav-link active" href="research.html">Research Library</a>
+    </nav>
+</aside>
+
+<main>
+<header class="topbar">
+    <div>
+        <div class="eyebrow">INTELLIGENCE / KNOWLEDGE ARCHIVE</div>
+        <h1>Research Library</h1>
+    </div>
+    <div class="connection" id="connection">Connecting...</div>
+</header>
+
+<div id="notice" role="status" aria-live="polite"></div>
+
+<section class="panel">
+    <div class="panel-title">Find an investigation</div>
+    <p class="description">Search reports and filter your research by depth, date and tags.</p>
+
+    <div class="filters">
+        <input id="searchInput" type="search" placeholder="Search your research...">
+        <select id="depthFilter">
+            <option value="">All depths</option>
+            <option value="brief">Brief</option>
+            <option value="detailed">Detailed</option>
+            <option value="comprehensive">Comprehensive</option>
+        </select>
+        <select id="tagFilter">
+            <option value="">All tags</option>
+        </select>
+        <input id="fromFilter" type="date" title="From date">
+    </div>
+
+    <div class="filters" style="margin-top:10px;grid-template-columns:1fr 2fr">
+        <input id="toFilter" type="date" title="To date">
+        <div class="filter-actions" style="margin-top:0">
+            <button class="btn" id="applyFilters">Apply filters</button>
+            <button class="btn secondary" id="clearFilters">Clear filters</button>
+            <button class="btn secondary" id="refreshButton">Refresh</button>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="library-heading">
+        <div class="panel-title" style="margin:0">Saved investigations</div>
+        <span class="count" id="reportCount">Loading...</span>
+    </div>
+    <div class="report-grid" id="reportGrid">
+        <div class="empty">Loading your research library...</div>
+    </div>
+</section>
+
+<section class="panel" id="reportPanel">
+    <div class="library-heading">
+        <div class="panel-title" id="reportTitle">Research report</div>
+        <button class="btn secondary small" id="closeReport">Close</button>
+    </div>
+
+    <div class="meta" id="reportMeta"></div>
+    <div class="report-content" id="reportContent"></div>
+
+    <div class="sources" id="sourcesSection">
+        <h3>Sources and references</h3>
+        <div id="sourceList"></div>
+    </div>
+
+    <div class="report-actions">
+        <button class="btn" id="exportCurrent">Export PDF</button>
+        <button class="btn secondary" id="saveCurrentMemory">Save to JARVIS Memory</button>
+        <button class="btn danger" id="removeCurrentMemory" style="display:none">Remove from Memory</button>
+    </div>
+
+    <div class="memory-status" id="currentMemoryStatus">
+        Memory status not checked.
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-title">Your tag collection</div>
+    <p class="description">Select a tag to filter your investigations.</p>
+    <div id="tagCollection" class="tags">
+        <span class="empty">Loading tags...</span>
+    </div>
+</section>
+</main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let currentReportId = null;
+let searchTimer = null;
+let currentMemorySaved = false;
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+        }
+    });
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("The server returned an invalid response.");
+    }
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.error || data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+function showNotice(message, isError = false) {
+    $("notice").textContent = message;
+    $("notice").className = isError ? "error" : "";
+    $("notice").style.display = "block";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function formatDate(value) {
+    if (!value) return "Date unavailable";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? "Date unavailable"
+        : date.toLocaleString();
+}
+
+function createButton(label, className, callback) {
+    const button = document.createElement("button");
+    button.className = className;
+    button.textContent = label;
+    button.addEventListener("click", callback);
+    return button;
+}
+
+function reportUrl(id) {
+    return `research-export.html?id=${encodeURIComponent(id)}`;
+}
+
+function exportReport(id) {
+    if (!id) {
+        showNotice("This report does not have a saved ID.", true);
+        return;
+    }
+
+    window.open(reportUrl(id), "_blank", "noopener");
+}
+
+function memoryUrl(id) {
+    return `/api/research/${encodeURIComponent(id)}/memory`;
+}
+
+async function loadMemoryStatus(id) {
+    try {
+        const data = await apiRequest(memoryUrl(id));
+
+        return Boolean(data.saved);
+
+    } catch (error) {
+        console.error("Memory status error:", error);
+        return null;
+    }
+}
+
+function updateCurrentMemoryUI(saved) {
+    currentMemorySaved = saved;
+
+    $("currentMemoryStatus").textContent = saved
+        ? "This research report is saved in JARVIS long-term memory."
+        : "This research report is not currently saved in JARVIS memory.";
+
+    $("currentMemoryStatus").className =
+        saved ? "memory-status saved" : "memory-status";
+
+    $("saveCurrentMemory").style.display = saved ? "none" : "inline-block";
+    $("removeCurrentMemory").style.display = saved ? "inline-block" : "none";
+}
+
+async function saveReportToMemory(id, refresh = true) {
+    if (!id) return;
+
+    const button = $("saveCurrentMemory");
+
+    if (id === currentReportId) {
+        button.disabled = true;
+        button.textContent = "Saving...";
+    }
+
+    try {
+        const data = await apiRequest(memoryUrl(id), {
+            method: "POST",
+            body: JSON.stringify({})
+        });
+
+        if (id === currentReportId) {
+            updateCurrentMemoryUI(true);
+        }
+
+        showNotice(data.message || "Research saved to JARVIS memory.");
+
+        if (refresh) {
+            await loadLibrary();
+        }
+
+    } catch (error) {
+        if (error.message.toLowerCase().includes("already exists")) {
+            if (id === currentReportId) {
+                updateCurrentMemoryUI(true);
+            }
+        } else {
+            showNotice(error.message, true);
+        }
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Save to JARVIS Memory";
+    }
+}
+
+async function removeReportFromMemory(id, refresh = true) {
+    if (!id) return;
+
+    const approved = confirm(
+        "Remove this research entry from JARVIS memory?\n\n" +
+        "The original research report will remain in your Research Library."
+    );
+
+    if (!approved) return;
+
+    const button = $("removeCurrentMemory");
+
+    if (id === currentReportId) {
+        button.disabled = true;
+        button.textContent = "Removing...";
+    }
+
+    try {
+        const data = await apiRequest(memoryUrl(id), {
+            method: "DELETE"
+        });
+
+        if (id === currentReportId) {
+            updateCurrentMemoryUI(false);
+        }
+
+        showNotice(data.message || "Research memory removed.");
+
+        if (refresh) {
+            await loadLibrary();
+        }
+
+    } catch (error) {
+        showNotice(error.message, true);
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Remove from Memory";
+    }
+}
+
+async function loadLibrary() {
+    const grid = $("reportGrid");
+    grid.replaceChildren();
+
+    const loading = document.createElement("div");
+    loading.className = "empty";
+    loading.textContent = "Searching your research library...";
+    grid.appendChild(loading);
+
+    const params = new URLSearchParams();
+
+    const values = {
+        query: $("searchInput").value.trim(),
+        depth: $("depthFilter").value,
+        tag: $("tagFilter").value,
+        from: $("fromFilter").value,
+        to: $("toFilter").value,
+        limit: "100"
+    };
+
+    Object.entries(values).forEach(([key, value]) => {
+        if (value) params.set(key, value);
+    });
+
+    try {
+        const data = await apiRequest(
+            `/api/research/history?${params.toString()}`
+        );
+
+        const reports = data.reports || [];
+
+        $("reportCount").textContent =
+            `${reports.length} ${reports.length === 1 ? "report" : "reports"}`;
+
+        grid.replaceChildren();
+
+        if (!reports.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent =
+                "No matching reports. Try changing your filters or start a new research mission.";
+            grid.appendChild(empty);
+            return;
+        }
+
+        for (const report of reports) {
+            const card = document.createElement("article");
+            card.className = "report-card";
+
+            const title = document.createElement("div");
+            title.className = "report-title";
+            title.textContent = report.topic || "Untitled report";
+
+            const date = document.createElement("div");
+            date.className = "report-date";
+            date.textContent =
+                `${formatDate(report.savedAt)} · ${report.depth || "Unknown"} depth`;
+
+            const preview = document.createElement("div");
+            preview.className = "report-preview";
+            const answer = report.answer || "";
+            preview.textContent =
+                answer.slice(0, 190) + (answer.length > 190 ? "..." : "");
+
+            const tags = document.createElement("div");
+            tags.className = "tags";
+
+            (report.tags || []).forEach(tagName => {
+                const tag = document.createElement("span");
+                tag.className = "tag";
+                tag.textContent = tagName;
+                tags.appendChild(tag);
+            });
+
+            const actions = document.createElement("div");
+            actions.className = "card-actions";
+
+            actions.append(
+                createButton("Open", "btn secondary small",
+                    () => openReport(report.id)),
+                createButton("Export PDF", "btn small",
+                    () => exportReport(report.id)),
+                createButton("Edit tags", "btn secondary small",
+                    () => editor.style.display =
+                        editor.style.display === "block" ? "none" : "block")
+            );
+
+            const memoryStatus = document.createElement("div");
+            memoryStatus.className = "memory-status";
+            memoryStatus.textContent = "Checking memory status...";
+
+            const memoryActions = document.createElement("div");
+            memoryActions.className = "memory-actions";
+
+            const saveButton = createButton(
+                "Save to JARVIS Memory",
+                "btn small",
+                () => saveReportToMemory(report.id)
+            );
+
+            const removeButton = createButton(
+                "Remove from Memory",
+                "btn danger small",
+                () => removeReportFromMemory(report.id)
+            );
+
+            memoryActions.append(saveButton, removeButton);
+
+            const editor = document.createElement("div");
+            editor.className = "editor";
+
+            const note = document.createElement("div");
+            note.className = "editor-note";
+            note.textContent = "Enter tags separated by commas. Maximum 15 tags.";
+
+            const input = document.createElement("textarea");
+            input.value = (report.tags || []).join(", ");
+            input.placeholder = "AI, web development, college";
+
+            const saveTagsButton = createButton(
+                "Save tags",
+                "btn small",
+                () => saveTags(report.id, input.value)
+            );
+
+            const cancel = createButton(
+                "Cancel",
+                "btn secondary small",
+                () => editor.style.display = "none"
+            );
+
+            editor.append(note, input, saveTagsButton, cancel);
+
+            const deleteButton = createButton(
+                "Delete report",
+                "btn danger small",
+                () => deleteReport(report.id, report.topic)
+            );
+
+            actions.appendChild(deleteButton);
+
+            card.append(
+                title,
+                date,
+                preview,
+                tags,
+                actions,
+                memoryStatus,
+                memoryActions,
+                editor
+            );
+
+            grid.appendChild(card);
+
+            const saved = await loadMemoryStatus(report.id);
+
+            if (saved === null) {
+                memoryStatus.textContent = "Memory status unavailable.";
+                saveButton.disabled = true;
+                removeButton.disabled = true;
+            } else if (saved) {
+                memoryStatus.textContent = "Saved in JARVIS memory.";
+                memoryStatus.classList.add("saved");
+                saveButton.style.display = "none";
+                removeButton.style.display = "inline-block";
+            } else {
+                memoryStatus.textContent = "Not saved in JARVIS memory.";
+                saveButton.style.display = "inline-block";
+                removeButton.style.display = "none";
+            }
+        }
+
+    } catch (error) {
+        grid.replaceChildren();
+
+        const message = document.createElement("div");
+        message.className = "empty";
+        message.textContent = error.message;
+        grid.appendChild(message);
+
+        $("reportCount").textContent = "Unavailable";
+    }
+}
+
+async function saveTags(id, rawTags) {
+    const tags = [...new Set(
+        rawTags.split(",").map(tag => tag.trim()).filter(Boolean)
+    )];
+
+    if (tags.length > 15 || tags.some(tag => tag.length > 40)) {
+        showNotice("Use at most 15 tags, each no longer than 40 characters.", true);
+        return;
+    }
+
+    try {
+        await apiRequest(
+            `/api/research/${encodeURIComponent(id)}/tags`,
+            {
+                method: "PATCH",
+                body: JSON.stringify({ tags })
+            }
+        );
+
+        showNotice("Research tags updated.");
+        await Promise.all([loadLibrary(), loadTags()]);
+
+    } catch (error) {
+        showNotice(error.message, true);
+    }
+}
+
+async function openReport(id) {
+    try {
+        const data = await apiRequest(
+            `/api/research/${encodeURIComponent(id)}`
+        );
+
+        const report = data.report;
+
+        currentReportId = report.id;
+
+        $("reportTitle").textContent = report.topic || "Research Report";
+
+        $("reportMeta").textContent =
+            `Researched: ${formatDate(report.researchedAt)}\n` +
+            `Saved: ${formatDate(report.savedAt)}\n` +
+            `Provider: ${report.provider || "Unknown"}\n` +
+            `Model: ${report.model || "Unknown"}\n` +
+            `Depth: ${report.depth || "Unknown"}\n` +
+            `Tags: ${(report.tags || []).join(", ") || "None"}`;
+
+        $("reportContent").textContent =
+            report.answer || "No research content available.";
+
+        $("sourceList").replaceChildren();
+
+        (report.sources || []).forEach(source => {
+            if (!source || typeof source.url !== "string") return;
+
+            try {
+                const url = new URL(source.url);
+
+                if (!["http:", "https:"].includes(url.protocol)) return;
+
+                const link = document.createElement("a");
+                link.className = "source-link";
+                link.href = url.href;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = source.title || url.hostname;
+
+                $("sourceList").appendChild(link);
+
+            } catch {
+                // Ignore invalid URLs.
+            }
+        });
+
+        $("sourcesSection").style.display =
+            $("sourceList").children.length ? "block" : "none";
+
+        $("reportPanel").style.display = "block";
+        updateCurrentMemoryUI(false);
+        $("currentMemoryStatus").textContent = "Checking memory status...";
+
+        const saved = await loadMemoryStatus(report.id);
+
+        if (saved !== null) {
+            updateCurrentMemoryUI(saved);
+        } else {
+            $("currentMemoryStatus").textContent =
+                "Could not check memory status. Please refresh and try again.";
+            $("saveCurrentMemory").disabled = true;
+        }
+
+        $("reportPanel").scrollIntoView({ behavior: "smooth" });
+
+    } catch (error) {
+        showNotice(error.message, true);
+    }
+}
+
+async function deleteReport(id, topic) {
+    const approved = confirm(
+        `Delete this research report?\n\n${topic || "Untitled report"}\n\n` +
+        "This deletes the report from the Research Library. " +
+        "It does not automatically remove a separately saved memory entry."
+    );
+
+    if (!approved) return;
+
+    try {
+        await apiRequest(`/api/research/${encodeURIComponent(id)}`, {
+            method: "DELETE"
+        });
+
+        if (currentReportId === id) {
+            currentReportId = null;
+            $("reportPanel").style.display = "none";
+        }
+
+        showNotice("Research report deleted.");
+        await Promise.all([loadLibrary(), loadTags()]);
+
+    } catch (error) {
+        showNotice(error.message, true);
+    }
+}
+
+async function loadTags() {
+    try {
+        const data = await apiRequest("/api/research/tags");
+        const tags = data.tags || [];
+        const selected = $("tagFilter").value;
+
+        $("tagFilter").replaceChildren();
+
+        const all = document.createElement("option");
+        all.value = "";
+        all.textContent = "All tags";
+        $("tagFilter").appendChild(all);
+
+        $("tagCollection").replaceChildren();
+
+        if (!tags.length) {
+            $("tagCollection").textContent = "No tags created yet.";
+        }
+
+        tags.forEach(item => {
+            const option = document.createElement("option");
+            option.value = item.tag;
+            option.textContent = `${item.tag} (${item.count})`;
+            $("tagFilter").appendChild(option);
+
+            const badge = document.createElement("button");
+            badge.className = "tag";
+            badge.type = "button";
+            badge.textContent = `${item.tag} · ${item.count}`;
+
+            badge.addEventListener("click", () => {
+                $("tagFilter").value = item.tag;
+                loadLibrary();
+            });
+
+            $("tagCollection").appendChild(badge);
+        });
+
+        $("tagFilter").value = selected;
+
+    } catch (error) {
+        $("tagCollection").textContent = "Could not load tags.";
+    }
+}
+
+async function checkConnection() {
+    try {
+        await apiRequest("/api/status");
+        $("connection").textContent = "Backend connected";
+        $("connection").classList.add("online");
+    } catch {
+        $("connection").textContent = "Backend unavailable";
+        $("connection").classList.remove("online");
+    }
+}
+
+function clearFilters() {
+    $("searchInput").value = "";
+    $("depthFilter").value = "";
+    $("tagFilter").value = "";
+    $("fromFilter").value = "";
+    $("toFilter").value = "";
+    loadLibrary();
+}
+
+$("applyFilters").addEventListener("click", loadLibrary);
+$("clearFilters").addEventListener("click", clearFilters);
+
+$("refreshButton").addEventListener("click", async () => {
+    await Promise.all([
+        checkConnection(),
+        loadLibrary(),
+        loadTags()
+    ]);
+});
+
+$("searchInput").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadLibrary, 350);
+});
+
+$("depthFilter").addEventListener("change", loadLibrary);
+$("tagFilter").addEventListener("change", loadLibrary);
+$("fromFilter").addEventListener("change", loadLibrary);
+$("toFilter").addEventListener("change", loadLibrary);
+
+$("closeReport").addEventListener("click", () => {
+    $("reportPanel").style.display = "none";
+    currentReportId = null;
+});
+
+$("exportCurrent").addEventListener("click", () => {
+    exportReport(currentReportId);
+});
+
+$("saveCurrentMemory").addEventListener("click", () => {
+    saveReportToMemory(currentReportId);
+});
+
+$("removeCurrentMemory").addEventListener("click", () => {
+    removeReportFromMemory(currentReportId);
+});
+
+async function initializeLibrary() {
+    await Promise.all([
+        checkConnection(),
+        loadLibrary(),
+        loadTags()
+    ]);
+}
+
+initializeLibrary();
+</script>
+</body>
+</html>

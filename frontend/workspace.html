@@ -1,0 +1,706 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>JARVIS | Workspace 2.0</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: #090909;
+      color: #f5f5f5;
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      min-height: 75px;
+      padding: 18px 5%;
+      border-bottom: 1px solid #262626;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand { font-size: 22px; letter-spacing: 5px; font-weight: 700; }
+    .brand span { color: #888; }
+    .topbar p { color: #777; font-size: 11px; margin-top: 5px; }
+
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+
+    .top-actions a, .top-actions button {
+      text-decoration: none;
+      color: #ddd;
+      background: #191919;
+      border: 1px solid #383838;
+      border-radius: 7px;
+      padding: 10px 14px;
+      font-size: 12px;
+    }
+
+    .container { width: min(1200px, 92%); margin: 35px auto; }
+    .page-heading { margin-bottom: 25px; }
+    .page-heading h1 { font-size: 28px; margin-bottom: 8px; }
+    .page-heading p { color: #888; font-size: 13px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: #141414;
+      border: 1px solid #292929;
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .stat-card p { color: #888; font-size: 12px; margin-bottom: 12px; }
+    .stat-card h2 { font-size: 29px; font-weight: 600; }
+    .overdue-stat h2 { color: #ed8989; }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: #111;
+      border: 1px solid #292929;
+      border-radius: 12px;
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .panel-header h2 { font-size: 17px; }
+    .panel-header span { color: #777; font-size: 11px; }
+
+    .form { display: flex; flex-direction: column; gap: 11px; margin-bottom: 23px; }
+
+    .form input, .form textarea {
+      width: 100%;
+      background: #191919;
+      color: white;
+      border: 1px solid #353535;
+      border-radius: 7px;
+      padding: 12px;
+      outline: none;
+      font-size: 13px;
+    }
+
+    .form input:focus, .form textarea:focus { border-color: #aaa; }
+    .form textarea { min-height: 70px; resize: vertical; }
+
+    .primary-button {
+      background: #eee;
+      color: #111;
+      border: none;
+      border-radius: 7px;
+      padding: 12px;
+      font-weight: 700;
+    }
+
+    .primary-button:disabled { opacity: .5; cursor: wait; }
+
+    .filters { display: flex; gap: 7px; margin-bottom: 15px; flex-wrap: wrap; }
+
+    .filter-button {
+      background: #1b1b1b;
+      color: #aaa;
+      border: 1px solid #333;
+      border-radius: 20px;
+      padding: 7px 12px;
+      font-size: 11px;
+    }
+
+    .filter-button.active { background: #eee; color: #111; border-color: #eee; }
+
+    .item-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .item {
+      background: #191919;
+      border: 1px solid #303030;
+      border-radius: 9px;
+      padding: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .item-title { font-size: 13px; font-weight: 600; line-height: 1.5; }
+    .item-description { color: #888; font-size: 12px; line-height: 1.5; margin-top: 6px; }
+
+    .item-meta {
+      color: #777;
+      font-size: 10px;
+      line-height: 1.7;
+      margin-top: 9px;
+    }
+
+    .item-actions { display: flex; gap: 7px; margin-top: 12px; flex-wrap: wrap; }
+
+    .item-actions button {
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 10px;
+    }
+
+    .complete-button { background: #eee; color: #111; }
+    .delete-button { background: #222; color: #ddd; }
+
+    .completed-label { color: #75d99b; font-size: 10px; }
+    .overdue-label { color: #ed8989; font-size: 10px; font-weight: 700; }
+    .upcoming-label { color: #a5b7ff; font-size: 10px; }
+
+    .empty {
+      text-align: center;
+      color: #777;
+      font-size: 12px;
+      padding: 28px 10px;
+      border: 1px dashed #333;
+      border-radius: 8px;
+      line-height: 1.8;
+    }
+
+    .message { font-size: 12px; color: #75d99b; min-height: 16px; }
+    .message.error { color: #ef9999; }
+
+    .last-updated {
+      color: #666;
+      font-size: 10px;
+      text-align: right;
+      margin-top: 20px;
+    }
+
+    .footer { text-align: center; color: #555; font-size: 10px; padding: 30px; }
+
+    @media(max-width: 850px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media(max-width: 500px) {
+      .topbar { padding: 15px; }
+      .top-actions a, .top-actions button { padding: 9px; font-size: 10px; }
+      .brand { font-size: 19px; }
+      .container { margin-top: 25px; }
+      .panel { padding: 16px; }
+      .stat-card { padding: 14px; }
+      .stat-card h2 { font-size: 23px; }
+      .page-heading h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div>
+    <div class="brand">JARVIS<span>.</span></div>
+    <p>Personal Productivity Workspace · Version 2.0</p>
+  </div>
+
+  <div class="top-actions">
+    <a href="/">← Back to Chat</a>
+    <button id="refreshButton">↻ Refresh</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <div class="page-heading">
+    <h1>My Workspace</h1>
+    <p>Your tasks, reminders and priorities — all in one place.</p>
+  </div>
+
+  <section class="stats">
+    <div class="stat-card">
+      <p>Pending Tasks</p>
+      <h2 id="pendingCount">0</h2>
+    </div>
+
+    <div class="stat-card">
+      <p>Completed Tasks</p>
+      <h2 id="completedCount">0</h2>
+    </div>
+
+    <div class="stat-card">
+      <p>Pending Reminders</p>
+      <h2 id="reminderCount">0</h2>
+    </div>
+
+    <div class="stat-card overdue-stat">
+      <p>Overdue Reminders</p>
+      <h2 id="overdueCount">0</h2>
+    </div>
+  </section>
+
+  <section class="workspace-grid">
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>My Tasks</h2>
+        <span id="taskTotal">0 tasks</span>
+      </div>
+
+      <form class="form" id="taskForm">
+        <input id="taskTitle" type="text" maxlength="300"
+          placeholder="What do you need to do?" required>
+
+        <textarea id="taskDescription" maxlength="2000"
+          placeholder="Description (optional)"></textarea>
+
+        <button class="primary-button" id="addTaskButton" type="submit">
+          + Add Task
+        </button>
+
+        <div class="message" id="taskMessage"></div>
+      </form>
+
+      <div class="filters">
+        <button class="filter-button active" data-filter="all">All</button>
+        <button class="filter-button" data-filter="pending">Pending</button>
+        <button class="filter-button" data-filter="completed">Completed</button>
+      </div>
+
+      <div class="item-list" id="taskList">
+        <div class="empty">Loading tasks...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>My Reminders</h2>
+        <span id="reminderTotal">0 reminders</span>
+      </div>
+
+      <form class="form" id="reminderForm">
+        <input id="reminderTitle" type="text" maxlength="300"
+          placeholder="What should JARVIS remind you?" required>
+
+        <input id="reminderDate" type="datetime-local" required>
+
+        <button class="primary-button" id="addReminderButton" type="submit">
+          + Create Reminder
+        </button>
+
+        <div class="message" id="reminderMessage"></div>
+      </form>
+
+      <div class="item-list" id="reminderList">
+        <div class="empty">Loading reminders...</div>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="last-updated" id="lastUpdated">Not yet synchronized</div>
+
+</main>
+
+<footer class="footer">
+  JARVIS Personal AI · Productivity Workspace 2.0
+</footer>
+
+<script>
+  const API_URL = "http://localhost:3000";
+
+  let allTasks = [];
+  let allReminders = [];
+  let currentFilter = "all";
+  let loading = false;
+
+  const taskList = document.getElementById("taskList");
+  const reminderList = document.getElementById("reminderList");
+  const taskMessage = document.getElementById("taskMessage");
+  const reminderMessage = document.getElementById("reminderMessage");
+
+  function showMessage(element, message, isError = false) {
+    element.textContent = message;
+    element.classList.toggle("error", isError);
+  }
+
+  function formatDate(value) {
+    if (!value) return "Not available";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "Invalid date";
+
+    return date.toLocaleString(undefined, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  function isOverdue(reminder) {
+    return new Date(reminder.due_at).getTime() < Date.now();
+  }
+
+  async function apiRequest(path, options = {}) {
+    const response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers: {
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...options.headers
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "JARVIS request failed.");
+    }
+
+    return data;
+  }
+
+  async function loadWorkspace() {
+    if (loading) return;
+
+    loading = true;
+    document.getElementById("refreshButton").disabled = true;
+
+    try {
+      const [taskData, reminderData] = await Promise.all([
+        apiRequest("/api/tasks"),
+        apiRequest("/api/reminders?status=pending")
+      ]);
+
+      allTasks = taskData.tasks || [];
+      allReminders = reminderData.reminders || [];
+
+      updateStatistics();
+      renderTasks();
+      renderReminders();
+
+      document.getElementById("lastUpdated").textContent =
+        "Last synchronized: " + new Date().toLocaleTimeString();
+
+      showMessage(taskMessage, "");
+      showMessage(reminderMessage, "");
+
+    } catch (error) {
+      showMessage(taskMessage, error.message, true);
+      showMessage(reminderMessage, error.message, true);
+
+    } finally {
+      loading = false;
+      document.getElementById("refreshButton").disabled = false;
+    }
+  }
+
+  function updateStatistics() {
+    const pending = allTasks.filter(t => t.status === "pending").length;
+    const completed = allTasks.filter(t => t.status === "completed").length;
+    const overdue = allReminders.filter(isOverdue).length;
+
+    document.getElementById("pendingCount").textContent = pending;
+    document.getElementById("completedCount").textContent = completed;
+    document.getElementById("reminderCount").textContent = allReminders.length;
+    document.getElementById("overdueCount").textContent = overdue;
+
+    document.getElementById("taskTotal").textContent =
+      `${allTasks.length} tasks`;
+
+    document.getElementById("reminderTotal").textContent =
+      `${allReminders.length} pending reminders`;
+  }
+
+  // TASK CREATION
+
+  document.getElementById("taskForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const title = document.getElementById("taskTitle").value.trim();
+    const description = document.getElementById("taskDescription").value.trim();
+    const button = document.getElementById("addTaskButton");
+
+    if (!title) return;
+
+    button.disabled = true;
+    showMessage(taskMessage, "Saving task...");
+
+    try {
+      await apiRequest("/api/tasks", {
+        method: "POST",
+        body: JSON.stringify({ title, description })
+      });
+
+      event.target.reset();
+      showMessage(taskMessage, "Task saved successfully.");
+      await loadWorkspace();
+
+    } catch (error) {
+      showMessage(taskMessage, error.message, true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // FILTERS
+
+  document.querySelectorAll(".filter-button").forEach(button => {
+    button.addEventListener("click", () => {
+      currentFilter = button.dataset.filter;
+
+      document.querySelectorAll(".filter-button").forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
+
+      renderTasks();
+    });
+  });
+
+  // TASK DISPLAY
+
+  function renderTasks() {
+    taskList.innerHTML = "";
+
+    const filtered = allTasks.filter(task =>
+      currentFilter === "all" || task.status === currentFilter
+    );
+
+    if (!filtered.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = currentFilter === "completed"
+        ? "No completed tasks yet. Finish a task to see it here."
+        : currentFilter === "pending"
+          ? "You're all caught up. No pending tasks!"
+          : "Your task list is empty. Add your first task above.";
+
+      taskList.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(task => {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const top = document.createElement("div");
+      top.className = "item-top";
+
+      const details = document.createElement("div");
+      const title = document.createElement("div");
+      title.className = "item-title";
+      title.textContent = task.title;
+      details.appendChild(title);
+
+      if (task.description) {
+        const description = document.createElement("div");
+        description.className = "item-description";
+        description.textContent = task.description;
+        details.appendChild(description);
+      }
+
+      top.appendChild(details);
+
+      if (task.status === "completed") {
+        const label = document.createElement("span");
+        label.className = "completed-label";
+        label.textContent = "COMPLETED";
+        top.appendChild(label);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      meta.textContent = `Created: ${formatDate(task.created_at)}`;
+
+      if (task.completed_at) {
+        meta.textContent += ` | Completed: ${formatDate(task.completed_at)}`;
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+
+      if (task.status === "pending") {
+        const complete = document.createElement("button");
+        complete.className = "complete-button";
+        complete.textContent = "Mark Complete";
+        complete.addEventListener("click", () => completeTask(task.id));
+        actions.appendChild(complete);
+      }
+
+      const remove = document.createElement("button");
+      remove.className = "delete-button";
+      remove.textContent = "Delete";
+      remove.addEventListener("click", () => deleteTask(task.id));
+      actions.appendChild(remove);
+
+      card.append(top, meta, actions);
+      taskList.appendChild(card);
+    });
+  }
+
+  async function completeTask(id) {
+    try {
+      await apiRequest(`/api/tasks/${id}/complete`, { method: "PATCH" });
+      showMessage(taskMessage, "Task completed successfully.");
+      await loadWorkspace();
+    } catch (error) {
+      showMessage(taskMessage, error.message, true);
+    }
+  }
+
+  async function deleteTask(id) {
+    const task = allTasks.find(t => t.id === id);
+    if (!task) return;
+
+    if (!confirm(`Permanently delete "${task.title}"?`)) return;
+
+    try {
+      await apiRequest(`/api/tasks/${id}`, { method: "DELETE" });
+      showMessage(taskMessage, "Task deleted.");
+      await loadWorkspace();
+    } catch (error) {
+      showMessage(taskMessage, error.message, true);
+    }
+  }
+
+  // REMINDER CREATION
+
+  document.getElementById("reminderForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const title = document.getElementById("reminderTitle").value.trim();
+    const localDate = document.getElementById("reminderDate").value;
+    const button = document.getElementById("addReminderButton");
+
+    if (!title || !localDate) return;
+
+    const selectedDate = new Date(localDate);
+
+    if (Number.isNaN(selectedDate.getTime()) || selectedDate <= new Date()) {
+      showMessage(reminderMessage, "Choose a valid future date and time.", true);
+      return;
+    }
+
+    button.disabled = true;
+    showMessage(reminderMessage, "Creating reminder...");
+
+    try {
+      await apiRequest("/api/reminders", {
+        method: "POST",
+        body: JSON.stringify({
+          title,
+          dueAt: selectedDate.toISOString()
+        })
+      });
+
+      event.target.reset();
+      showMessage(reminderMessage, "Reminder created successfully.");
+      await loadWorkspace();
+
+    } catch (error) {
+      showMessage(reminderMessage, error.message, true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // REMINDER DISPLAY
+
+  function renderReminders() {
+    reminderList.innerHTML = "";
+
+    if (!allReminders.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No pending reminders. Create one above to stay on schedule.";
+      reminderList.appendChild(empty);
+      return;
+    }
+
+    allReminders.forEach(reminder => {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const top = document.createElement("div");
+      top.className = "item-top";
+
+      const title = document.createElement("div");
+      title.className = "item-title";
+      title.textContent = reminder.title;
+
+      const overdue = isOverdue(reminder);
+
+      const label = document.createElement("span");
+      label.className = overdue ? "overdue-label" : "upcoming-label";
+      label.textContent = overdue ? "OVERDUE" : "UPCOMING";
+
+      top.append(title, label);
+
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      meta.textContent = `Scheduled: ${formatDate(reminder.due_at)}`;
+
+      if (reminder.created_at) {
+        meta.textContent += ` | Created: ${formatDate(reminder.created_at)}`;
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+
+      const remove = document.createElement("button");
+      remove.className = "delete-button";
+      remove.textContent = "Delete Reminder";
+      remove.addEventListener("click", () => deleteReminder(reminder.id));
+
+      actions.appendChild(remove);
+      card.append(top, meta, actions);
+      reminderList.appendChild(card);
+    });
+  }
+
+  async function deleteReminder(id) {
+    const reminder = allReminders.find(r => r.id === id);
+    if (!reminder) return;
+
+    if (!confirm(`Permanently delete reminder "${reminder.title}"?`)) return;
+
+    try {
+      await apiRequest(`/api/reminders/${id}`, { method: "DELETE" });
+      showMessage(reminderMessage, "Reminder deleted.");
+      await loadWorkspace();
+    } catch (error) {
+      showMessage(reminderMessage, error.message, true);
+    }
+  }
+
+  // MANUAL AND AUTOMATIC REFRESH
+
+  document.getElementById("refreshButton").addEventListener("click", loadWorkspace);
+
+  loadWorkspace();
+
+  // Keep dashboard data reasonably fresh while it remains open.
+  setInterval(loadWorkspace, 30000);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS | Activity Centre</title>
+<style>
+:root {
+    --bg:#090909;
+    --panel:#111;
+    --panel2:#171717;
+    --border:#292929;
+    --text:#f1f1f1;
+    --muted:#858585;
+    --green:#a5d6ae;
+    --red:#e28c8c;
+    --yellow:#e3c47d;
+}
+*{box-sizing:border-box}
+body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+    width:230px;background:#0e0e0e;border-right:1px solid var(--border);
+    padding:27px 17px;display:flex;flex-direction:column;gap:25px;
+}
+.brand{font-size:22px;letter-spacing:4px;font-weight:700}
+.brand small{display:block;color:#777;font-size:10px;letter-spacing:2px;margin-top:7px}
+.nav-label{font-size:10px;color:#666;letter-spacing:2px;margin:0 0 9px 9px}
+.nav a{
+    display:block;text-decoration:none;color:#aaa;font-size:13px;
+    padding:12px;border-radius:7px;margin:3px 0
+}
+.nav a:hover,.nav a.active{background:#202020;color:white}
+main{flex:1;min-width:0;padding:35px}
+.top{
+    display:flex;justify-content:space-between;align-items:center;
+    gap:15px;margin-bottom:30px
+}
+.eyebrow{font-size:10px;color:#777;letter-spacing:2px}
+h1{font-size:27px;font-weight:600;margin:9px 0}
+.subtitle{color:var(--muted);font-size:13px}
+button,select{
+    background:#181818;color:#ddd;border:1px solid #333;
+    padding:10px 13px;border-radius:7px;font-size:12px
+}
+button{cursor:pointer}
+button:hover{background:#292929}
+.stats{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:13px;margin-bottom:22px
+}
+.card{
+    background:var(--panel);border:1px solid var(--border);
+    border-radius:11px;padding:19px
+}
+.stat-label{font-size:11px;color:var(--muted)}
+.stat-number{font-size:28px;margin-top:12px;font-weight:600}
+.toolbar{
+    display:flex;justify-content:space-between;align-items:center;
+    gap:12px;margin-bottom:15px;flex-wrap:wrap
+}
+.toolbar h2{font-size:15px;font-weight:600}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+select{min-width:125px}
+.activity-list{display:flex;flex-direction:column;gap:10px}
+.activity{
+    background:var(--panel);border:1px solid var(--border);
+    border-radius:10px;padding:17px;
+    display:flex;align-items:flex-start;gap:14px
+}
+.indicator{
+    width:9px;height:9px;border-radius:50%;background:#777;
+    margin-top:5px;flex-shrink:0
+}
+.indicator.completed{background:var(--green)}
+.indicator.failed{background:var(--red)}
+.indicator.pending,.indicator.approval_required{background:var(--yellow)}
+.activity-content{flex:1;min-width:0}
+.activity-title{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.activity-description{
+    color:#999;font-size:12px;line-height:1.6;
+    margin-top:6px;overflow-wrap:anywhere
+}
+.activity-time{font-size:10px;color:#666;margin-top:9px}
+.status{
+    font-size:10px;padding:5px 9px;border:1px solid #383838;
+    border-radius:20px;color:#aaa;white-space:nowrap
+}
+.status.completed{color:var(--green);border-color:#38533e}
+.status.failed{color:var(--red);border-color:#593838}
+.status.pending,.status.approval_required{color:var(--yellow);border-color:#594d32}
+.empty{
+    padding:40px;text-align:center;color:#777;font-size:13px;
+    background:var(--panel);border:1px solid var(--border);border-radius:10px
+}
+.error{color:var(--red);font-size:12px;margin:12px 0}
+.bottom{color:#555;font-size:10px;margin-top:25px}
+@media(max-width:900px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+    .sidebar{width:62px;padding:20px 7px}
+    .brand{font-size:0;text-align:center}
+    .brand:before{content:"J";font-size:20px}
+    .brand small,.nav-label{display:none}
+    .nav a{text-align:center;font-size:16px;padding:12px 3px}
+    .nav a span{display:none}
+    main{padding:22px 13px}
+    .top{align-items:flex-start;flex-direction:column}
+    h1{font-size:23px}
+    .activity{padding:13px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">JARVIS<small>PERSONAL INTELLIGENCE</small></div>
+
+        <div class="nav">
+            <p class="nav-label">WORKSPACE</p>
+            <a href="dashboard.html">◫ <span>Command Centre</span></a>
+            <a href="index.html">◉ <span>Chat Assistant</span></a>
+            <a href="agent.html">⌘ <span>AI Agent</span></a>
+            <a href="workflows.html">↗ <span>Workflows</span></a>
+        </div>
+
+        <div class="nav">
+            <p class="nav-label">INTELLIGENCE</p>
+            <a href="knowledge.html">◇ <span>Knowledge</span></a>
+            <a href="research.html">⌕ <span>Research</span></a>
+        </div>
+
+        <div class="nav">
+            <p class="nav-label">CONTROL</p>
+            <a href="approvals.html">✓ <span>Approvals</span></a>
+            <a href="activity.html" class="active">◷ <span>Activity Centre</span></a>
+            <a href="command.html">⌁ <span>Commands</span></a>
+        </div>
+    </aside>
+
+    <main>
+        <div class="top">
+            <div>
+                <div class="eyebrow">JARVIS / SYSTEM MONITOR</div>
+                <h1>Activity Centre</h1>
+                <p class="subtitle">A record of what JARVIS has been doing.</p>
+            </div>
+            <button id="refreshButton">↻ Refresh activity</button>
+        </div>
+
+        <section class="stats">
+            <div class="card">
+                <div class="stat-label">TOTAL ACTIVITIES</div>
+                <div class="stat-number" id="totalCount">—</div>
+            </div>
+            <div class="card">
+                <div class="stat-label">COMPLETED</div>
+                <div class="stat-number" id="completedCount">—</div>
+            </div>
+            <div class="card">
+                <div class="stat-label">FAILED</div>
+                <div class="stat-number" id="failedCount">—</div>
+            </div>
+            <div class="card">
+                <div class="stat-label">PENDING</div>
+                <div class="stat-number" id="pendingCount">—</div>
+            </div>
+        </section>
+
+        <section>
+            <div class="toolbar">
+                <h2>Execution history</h2>
+                <div class="filters">
+                    <select id="statusFilter">
+                        <option value="all">All statuses</option>
+                        <option value="completed">Completed</option>
+                        <option value="failed">Failed</option>
+                        <option value="pending">Pending</option>
+                        <option value="approval_required">Approval required</option>
+                    </select>
+                    <select id="limitFilter">
+                        <option value="25">Latest 25</option>
+                        <option value="50" selected>Latest 50</option>
+                        <option value="100">Latest 100</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="errorMessage" class="error"></div>
+            <div class="activity-list" id="activityList">
+                <div class="empty">Loading activity...</div>
+            </div>
+        </section>
+
+        <div class="bottom">
+            JARVIS PERSONAL INTELLIGENCE SYSTEM · ACTIVITY LOG
+        </div>
+    </main>
+</div>
+
+<script>
+const API = "http://localhost:3000";
+let allActivities = [];
+
+function getActivities(data) {
+    if (Array.isArray(data)) return data;
+
+    for (const key of ["activities", "logs", "activity", "data"]) {
+        if (Array.isArray(data?.[key])) return data[key];
+    }
+
+    return [];
+}
+
+function normalizeStatus(value) {
+    const status = String(value || "pending").toLowerCase();
+
+    if (["completed", "failed", "pending", "approval_required"].includes(status)) {
+        return status;
+    }
+
+    if (["awaiting_approval", "queued", "running"].includes(status)) {
+        return "pending";
+    }
+
+    return status;
+}
+
+function formatDate(value) {
+    if (!value) return "Time unavailable";
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+
+    return date.toLocaleString();
+}
+
+function createActivityElement(item) {
+    const status = normalizeStatus(item.status);
+    const wrapper = document.createElement("article");
+    wrapper.className = "activity";
+
+    const indicator = document.createElement("div");
+    indicator.className = "indicator " + status;
+
+    const content = document.createElement("div");
+    content.className = "activity-content";
+
+    const title = document.createElement("div");
+    title.className = "activity-title";
+    title.textContent =
+        item.action || item.title || item.name || item.type || "Activity";
+
+    const description = document.createElement("div");
+    description.className = "activity-description";
+    description.textContent =
+        item.description || item.message || item.details ||
+        item.error || "No additional details recorded.";
+
+    const time = document.createElement("div");
+    time.className = "activity-time";
+    time.textContent = formatDate(
+        item.created_at || item.createdAt || item.timestamp
+    );
+
+    const badge = document.createElement("span");
+    badge.className = "status " + status;
+    badge.textContent = status.replaceAll("_", " ");
+
+    content.append(title, description, time);
+    wrapper.append(indicator, content, badge);
+
+    return wrapper;
+}
+
+function updateStatistics(items) {
+    document.getElementById("totalCount").textContent = items.length;
+
+    document.getElementById("completedCount").textContent =
+        items.filter(item => normalizeStatus(item.status) === "completed").length;
+
+    document.getElementById("failedCount").textContent =
+        items.filter(item => normalizeStatus(item.status) === "failed").length;
+
+    document.getElementById("pendingCount").textContent =
+        items.filter(item =>
+            ["pending", "approval_required"].includes(normalizeStatus(item.status))
+        ).length;
+}
+
+function renderActivities() {
+    const status = document.getElementById("statusFilter").value;
+    const list = document.getElementById("activityList");
+
+    const filtered = status === "all"
+        ? allActivities
+        : allActivities.filter(item => normalizeStatus(item.status) === status);
+
+    list.replaceChildren();
+
+    if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No activities found for this filter.";
+        list.appendChild(empty);
+        return;
+    }
+
+    filtered.forEach(item => list.appendChild(createActivityElement(item)));
+}
+
+async function loadActivities() {
+    const errorBox = document.getElementById("errorMessage");
+    const list = document.getElementById("activityList");
+
+    errorBox.textContent = "";
+    list.innerHTML = '<div class="empty">Loading activity...</div>';
+
+    const limit = document.getElementById("limitFilter").value;
+
+    try {
+        const response = await fetch(
+            `${API}/api/agent/activity?limit=${encodeURIComponent(limit)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Activity endpoint is unavailable.");
+        }
+
+        allActivities = getActivities(data);
+        updateStatistics(allActivities);
+        renderActivities();
+
+    } catch (error) {
+        allActivities = [];
+        updateStatistics([]);
+
+        list.innerHTML =
+            '<div class="empty">Activity data is not available yet.</div>';
+
+        errorBox.textContent =
+            error.message + " The activity API needs to be connected.";
+    }
+}
+
+document.getElementById("refreshButton").addEventListener("click", loadActivities);
+document.getElementById("statusFilter").addEventListener("change", renderActivities);
+document.getElementById("limitFilter").addEventListener("change", loadActivities);
+
+loadActivities();
+</script>
+</body>
+</html>

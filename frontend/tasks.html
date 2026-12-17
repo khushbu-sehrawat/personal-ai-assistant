@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS | Task Centre</title>
+<style>
+:root {
+  --bg:#090909;--panel:#111;--panel2:#181818;
+  --border:#292929;--text:#f2f2f2;--muted:#858585;
+  --green:#a5d6ae;--yellow:#e3c47d;--red:#e28c8c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:225px;background:#0e0e0e;border-right:1px solid var(--border);padding:25px 16px}
+.brand{font-size:22px;font-weight:700;letter-spacing:4px;margin-bottom:32px}
+.brand small{display:block;color:#777;font-size:10px;letter-spacing:2px;margin-top:7px}
+.nav-label{font-size:10px;color:#666;letter-spacing:2px;margin:22px 0 9px 9px}
+.nav a{display:block;text-decoration:none;color:#aaa;font-size:13px;padding:12px;border-radius:7px;margin:3px 0}
+.nav a:hover,.nav a.active{background:#202020;color:white}
+main{flex:1;min-width:0;padding:35px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+.eyebrow{font-size:10px;color:#777;letter-spacing:2px}
+h1{font-size:27px;margin:9px 0;font-weight:600}
+.subtitle{color:var(--muted);font-size:13px}
+button,select{background:#181818;color:#ddd;border:1px solid #333;border-radius:7px;padding:10px 13px;font-size:12px}
+button{cursor:pointer}
+button:hover{background:#292929}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:22px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:19px}
+.label{font-size:11px;color:var(--muted)}
+.number{font-size:28px;margin-top:12px;font-weight:600}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.toolbar h2{font-size:15px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.task-list{display:flex;flex-direction:column;gap:10px}
+.task{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:17px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.task-title{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.task-description{font-size:12px;color:#999;line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
+.task-date{font-size:10px;color:#777;margin-top:9px}
+.task-status{font-size:10px;padding:6px 9px;border:1px solid #383838;border-radius:20px;white-space:nowrap;color:#aaa}
+.task-status.completed{color:var(--green);border-color:#38533e}
+.task-status.pending{color:var(--yellow);border-color:#594d32}
+.task-status.failed{color:var(--red);border-color:#593838}
+.empty{padding:38px;text-align:center;color:#777;background:var(--panel);border:1px solid var(--border);border-radius:10px;font-size:13px}
+.error{color:var(--red);font-size:12px;margin-bottom:12px}
+.footer{font-size:10px;color:#555;margin-top:25px}
+@media(max-width:850px){.sidebar{width:190px}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){
+ .sidebar{width:60px;padding:20px 6px}
+ .brand{font-size:0;text-align:center}.brand:before{content:"J";font-size:20px}
+ .brand small,.nav-label,.nav a span{display:none}
+ .nav a{text-align:center;padding:12px 2px}
+ main{padding:22px 12px}
+ .stats{grid-template-columns:1fr 1fr}
+ .top{align-items:flex-start;flex-direction:column}
+ h1{font-size:23px}
+ .task{padding:13px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">JARVIS<small>PERSONAL INTELLIGENCE</small></div>
+  <div class="nav">
+    <p class="nav-label">WORKSPACE</p>
+    <a href="dashboard.html">◫ <span>Command Centre</span></a>
+    <a href="index.html">◉ <span>Chat Assistant</span></a>
+    <a href="agent.html">⌘ <span>AI Agent</span></a>
+    <a href="workflows.html">↗ <span>Workflows</span></a>
+    <a href="tasks.html" class="active">☷ <span>Task Centre</span></a>
+  </div>
+  <div class="nav">
+    <p class="nav-label">INTELLIGENCE</p>
+    <a href="knowledge.html">◇ <span>Knowledge</span></a>
+    <a href="research.html">⌕ <span>Research</span></a>
+  </div>
+  <div class="nav">
+    <p class="nav-label">CONTROL</p>
+    <a href="approvals.html">✓ <span>Approvals</span></a>
+    <a href="activity.html">◷ <span>Activity Centre</span></a>
+  </div>
+</aside>
+
+<main>
+  <div class="top">
+    <div>
+      <div class="eyebrow">JARVIS / PERSONAL ORGANIZATION</div>
+      <h1>Task Centre</h1>
+      <p class="subtitle">Keep track of what needs to get done.</p>
+    </div>
+    <button id="refreshButton">↻ Refresh tasks</button>
+  </div>
+
+  <section class="stats">
+    <div class="card">
+      <div class="label">TOTAL TASKS</div>
+      <div class="number" id="total">—</div>
+    </div>
+    <div class="card">
+      <div class="label">COMPLETED</div>
+      <div class="number" id="completed">—</div>
+    </div>
+    <div class="card">
+      <div class="label">PENDING</div>
+      <div class="number" id="pending">—</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="toolbar">
+      <h2>Your tasks</h2>
+      <div class="filters">
+        <select id="filter">
+          <option value="all">All tasks</option>
+          <option value="pending">Pending</option>
+          <option value="completed">Completed</option>
+          <option value="failed">Failed</option>
+        </select>
+      </div>
+    </div>
+    <div class="error" id="error"></div>
+    <div class="task-list" id="taskList">
+      <div class="empty">Loading your tasks...</div>
+    </div>
+  </section>
+
+  <div class="footer">JARVIS · TASK MANAGEMENT · PERSONAL WORKSPACE</div>
+</main>
+</div>
+
+<script>
+const API = "http://localhost:3000";
+let tasks = [];
+
+function readTasks(data) {
+  if (Array.isArray(data)) return data;
+  for (const key of ["tasks", "data"]) {
+    if (Array.isArray(data?.[key])) return data[key];
+  }
+  return [];
+}
+
+function taskStatus(task) {
+  const value = String(task.status || "pending").toLowerCase();
+  if (["completed", "done"].includes(value)) return "completed";
+  if (["failed", "cancelled"].includes(value)) return "failed";
+  return "pending";
+}
+
+function formatDate(value) {
+  if (!value) return "No deadline specified";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+}
+
+function renderTasks() {
+  const list = document.getElementById("taskList");
+  const filter = document.getElementById("filter").value;
+
+  const filtered = filter === "all"
+    ? tasks
+    : tasks.filter(task => taskStatus(task) === filter);
+
+  list.replaceChildren();
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = tasks.length
+      ? "No tasks match this filter."
+      : "No tasks found. Your task list is currently empty.";
+    list.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(task => {
+    const row = document.createElement("article");
+    row.className = "task";
+
+    const details = document.createElement("div");
+    details.style.flex = "1";
+    details.style.minWidth = "0";
+
+    const title = document.createElement("div");
+    title.className = "task-title";
+    title.textContent = task.title || task.name || task.description || "Untitled task";
+
+    const description = document.createElement("div");
+    description.className = "task-description";
+    description.textContent = task.description || "No additional description.";
+
+    const date = document.createElement("div");
+    date.className = "task-date";
+    date.textContent = "Due: " + formatDate(
+      task.due_at || task.dueAt || task.due_date || task.dueDate
+    );
+
+    const badge = document.createElement("span");
+    const status = taskStatus(task);
+    badge.className = "task-status " + status;
+    badge.textContent = status;
+
+    details.append(title, description, date);
+    row.append(details, badge);
+    list.appendChild(row);
+  });
+}
+
+async function loadTasks() {
+  const error = document.getElementById("error");
+  const list = document.getElementById("taskList");
+
+  error.textContent = "";
+  list.innerHTML = '<div class="empty">Loading your tasks...</div>';
+
+  try {
+    const response = await fetch(`${API}/api/tasks`);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Could not load tasks.");
+    }
+
+    tasks = readTasks(data);
+
+    document.getElementById("total").textContent = tasks.length;
+    document.getElementById("completed").textContent =
+      tasks.filter(task => taskStatus(task) === "completed").length;
+    document.getElementById("pending").textContent =
+      tasks.filter(task => taskStatus(task) === "pending").length;
+
+    renderTasks();
+  } catch (err) {
+    tasks = [];
+    document.getElementById("total").textContent = "—";
+    document.getElementById("completed").textContent = "—";
+    document.getElementById("pending").textContent = "—";
+    list.innerHTML = '<div class="empty">Task information is currently unavailable.</div>';
+    error.textContent = err.message;
+  }
+}
+
+document.getElementById("refreshButton").addEventListener("click", loadTasks);
+document.getElementById("filter").addEventListener("change", renderTasks);
+
+loadTasks();
+</script>
+</body>
+</html>
