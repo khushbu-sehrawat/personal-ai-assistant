@@ -5,151 +5,546 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JARVIS | Agent Workspace</title>
+
 <style>
 :root {
   color-scheme: dark;
-  --bg:#090b10; --panel:#11151e; --panel2:#171d29;
-  --line:#252d3b; --text:#edf2fa; --muted:#8c98aa;
-  --accent:#75e0b1; --danger:#ff8585;
+  --bg:#090b10;
+  --panel:#11151e;
+  --panel2:#171d29;
+  --line:#252d3b;
+  --text:#edf2fa;
+  --muted:#8c98aa;
+  --accent:#75e0b1;
+  --danger:#ff8585;
 }
+
 * { box-sizing:border-box }
+
 body {
-  margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
   font-family:Inter,Segoe UI,Arial,sans-serif;
 }
-.layout { max-width:1050px; margin:auto; padding:34px 22px 70px }
-header { display:flex; justify-content:space-between; align-items:center; gap:15px }
-.brand { display:flex; align-items:center; gap:12px; font-weight:700; letter-spacing:2px }
+
+.layout {
+  max-width:1100px;
+  margin:auto;
+  padding:34px 22px 70px;
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-weight:700;
+  letter-spacing:2px;
+}
+
 .orb {
-  width:38px; height:38px; border:1px solid #4b9d80; border-radius:50%;
-  display:grid; place-items:center; color:var(--accent);
+  width:38px;
+  height:38px;
+  border:1px solid #4b9d80;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:var(--accent);
   box-shadow:0 0 22px #75e0b126;
 }
-.status { color:var(--accent); font-size:13px }
-.hero { margin:75px 0 30px }
-.eyebrow { color:var(--accent); font-size:12px; letter-spacing:2px }
-h1 { font-size:clamp(30px,5vw,48px); margin:12px 0 }
-p { color:var(--muted); line-height:1.6 }
+
+.status {
+  color:var(--accent);
+  font-size:13px;
+}
+
+.hero {
+  margin:65px 0 30px;
+}
+
+.eyebrow {
+  color:var(--accent);
+  font-size:12px;
+  letter-spacing:2px;
+}
+
+h1 {
+  font-size:clamp(30px,5vw,48px);
+  margin:12px 0;
+}
+
+h2,h3 { color:var(--text) }
+
+p {
+  color:var(--muted);
+  line-height:1.6;
+}
+
 .panel {
-  background:var(--panel); border:1px solid var(--line);
-  border-radius:18px; padding:22px; margin-top:20px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:22px;
+  margin-top:20px;
 }
+
+.section-title {
+  font-size:18px;
+  margin:0 0 15px;
+}
+
+.section-description {
+  font-size:13px;
+  margin-top:-7px;
+}
+
+.agent-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin-top:18px;
+}
+
+.agent-card {
+  border:1px solid var(--line);
+  background:#0c1119;
+  border-radius:13px;
+  padding:16px;
+  min-height:145px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.agent-card:hover {
+  border-color:#579e82;
+  transform:translateY(-2px);
+}
+
+.agent-card.active {
+  border-color:var(--accent);
+  background:#14221e;
+  box-shadow:0 0 18px #75e0b110;
+}
+
+.agent-icon {
+  font-size:25px;
+  margin-bottom:12px;
+}
+
+.agent-name {
+  font-weight:700;
+  font-size:14px;
+}
+
+.agent-description {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+  margin-top:7px;
+}
+
+.agent-selector {
+  width:100%;
+  border:1px solid var(--line);
+  background:#0b0f16;
+  color:var(--text);
+  padding:13px;
+  border-radius:10px;
+  font:inherit;
+  outline:none;
+}
+
 textarea {
-  width:100%; min-height:125px; resize:vertical; border-radius:12px;
-  border:1px solid var(--line); background:#0b0f16; color:var(--text);
-  padding:16px; font:inherit; outline:none;
+  width:100%;
+  min-height:125px;
+  resize:vertical;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:#0b0f16;
+  color:var(--text);
+  padding:16px;
+  font:inherit;
+  outline:none;
 }
-textarea:focus { border-color:#579e82 }
+
+textarea:focus,
+.agent-selector:focus {
+  border-color:#579e82;
+}
+
 button {
-  border:0; border-radius:10px; padding:12px 17px; cursor:pointer;
-  font-weight:650; font-size:14px;
+  border:0;
+  border-radius:10px;
+  padding:12px 17px;
+  cursor:pointer;
+  font-weight:650;
+  font-size:14px;
 }
-button:disabled { opacity:.45; cursor:not-allowed }
-.primary { background:var(--accent); color:#07130e }
-.secondary { background:var(--panel2); color:var(--text); border:1px solid var(--line) }
-.danger { color:var(--danger); background:#321b20 }
-.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px }
-.section-title { font-size:17px; margin:0 0 15px }
-.step {
-  border:1px solid var(--line); background:#0c1119;
-  border-radius:12px; padding:15px; margin-top:11px;
+
+button:disabled {
+  opacity:.45;
+  cursor:not-allowed;
 }
-.step-head { display:flex; gap:12px; align-items:center }
-.number {
-  width:28px; height:28px; display:grid; place-items:center;
-  border-radius:8px; background:#1d342d; color:var(--accent);
+
+.primary {
+  background:var(--accent);
+  color:#07130e;
 }
-.step-name { font-weight:650 }
-.step-data { color:var(--muted); font-size:13px; margin:10px 0 0 40px; white-space:pre-wrap; overflow-wrap:anywhere }
+
+.secondary {
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--line);
+}
+
+.danger {
+  color:var(--danger);
+  background:#321b20;
+}
+
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:14px;
+}
+
+.meta {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:12px;
+}
+
+.agent-result {
+  margin-top:18px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#0b0f16;
+  padding:18px;
+}
+
+.agent-result-content {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  line-height:1.7;
+  font-size:14px;
+}
+
+.result-header {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+
+.result-tag {
+  color:var(--accent);
+  font-size:12px;
+}
+
 .notice {
-  padding:13px 15px; border-radius:10px; background:#17251f;
-  color:var(--accent); margin-top:15px; line-height:1.5;
+  padding:13px 15px;
+  border-radius:10px;
+  background:#17251f;
+  color:var(--accent);
+  margin-top:15px;
+  line-height:1.5;
 }
-.error { background:#301a20; color:var(--danger) }
-.hidden { display:none }
-.meta { font-size:12px; color:var(--muted); margin-top:12px }
-footer { margin-top:45px; color:var(--muted); font-size:12px; text-align:center }
+
+.error {
+  background:#301a20;
+  color:var(--danger);
+}
+
+.hidden { display:none !important }
+
+.divider {
+  height:1px;
+  background:var(--line);
+  margin:24px 0;
+}
+
+.step {
+  border:1px solid var(--line);
+  background:#0c1119;
+  border-radius:12px;
+  padding:15px;
+  margin-top:11px;
+}
+
+.step-head {
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
+.number {
+  width:28px;
+  height:28px;
+  display:grid;
+  place-items:center;
+  border-radius:8px;
+  background:#1d342d;
+  color:var(--accent);
+}
+
+.step-name { font-weight:650 }
+
+.step-data {
+  color:var(--muted);
+  font-size:13px;
+  margin:10px 0 0 40px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+footer {
+  margin-top:45px;
+  color:var(--muted);
+  font-size:12px;
+  text-align:center;
+}
+
+@media(max-width:850px) {
+  .agent-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
 @media(max-width:600px) {
   .layout { padding:22px 14px 50px }
-  .hero { margin-top:55px }
+  .hero { margin-top:45px }
   .panel { padding:16px }
+  .agent-grid { grid-template-columns:1fr 1fr }
+}
+
+@media(max-width:380px) {
+  .agent-grid { grid-template-columns:1fr }
 }
 </style>
 </head>
+
 <body>
 <div class="layout">
-  <header>
-    <div class="brand"><div class="orb">J</div> J A R V I S</div>
-    <div class="status">● AGENT WORKSPACE</div>
-  </header>
 
-  <section class="hero">
-    <div class="eyebrow">PERSONAL AI SYSTEM</div>
-    <h1>Let's get things done.</h1>
-    <p>Tell JARVIS what you want to accomplish. It will prepare a plan for you to review before anything is executed.</p>
-  </section>
+<header>
+  <div class="brand">
+    <div class="orb">J</div>
+    J A R V I S
+  </div>
+  <div class="status">● AGENT WORKSPACE</div>
+</header>
 
-  <section class="panel">
-    <h2 class="section-title">What should I do, Engineer?</h2>
-    <textarea id="goal" placeholder="Example: Create a task called Finish my Java practical file..."></textarea>
-    <div class="actions">
-      <button class="primary" id="planBtn">Create a plan ↗</button>
-      <button class="secondary" id="clearBtn">Clear</button>
+<section class="hero">
+  <div class="eyebrow">PERSONAL AI SYSTEM</div>
+  <h1>Meet your AI team.</h1>
+  <p>
+    Different agents. Different responsibilities.
+    One intelligent system working together to help you accomplish more.
+  </p>
+</section>
+
+<!-- SPECIALIST AGENTS -->
+<section class="panel">
+  <h2 class="section-title">Your specialist agents</h2>
+  <p class="section-description">
+    Select an agent or let JARVIS automatically route your request.
+  </p>
+
+  <div class="agent-grid" id="agentGrid">
+
+    <div class="agent-card active" data-agent="auto">
+      <div class="agent-icon">✦</div>
+      <div class="agent-name">JARVIS Auto</div>
+      <div class="agent-description">
+        Automatically chooses the right specialist for your request.
+      </div>
     </div>
-    <div class="meta">Planning does not execute actions. You stay in control.</div>
-  </section>
 
-  <section class="panel hidden" id="planPanel">
-    <h2 class="section-title">Proposed plan</h2>
-    <p id="planMessage"></p>
-    <div id="steps"></div>
-    <div class="notice hidden" id="planNotice"></div>
-    <div class="actions" id="confirmActions">
-      <button class="primary" id="confirmBtn">Confirm and execute</button>
-      <button class="secondary" id="cancelBtn">Cancel plan</button>
+    <div class="agent-card" data-agent="research">
+      <div class="agent-icon">🔎</div>
+      <div class="agent-name">Research Agent</div>
+      <div class="agent-description">
+        Investigates topics and creates structured reports.
+      </div>
     </div>
-    <div class="meta" id="expiry"></div>
-  </section>
 
-  <section class="panel hidden" id="resultPanel">
-    <h2 class="section-title">Execution report</h2>
-    <div id="resultMessage"></div>
-    <pre id="resultDetails" style="white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)"></pre>
-  </section>
+    <div class="agent-card" data-agent="coding">
+      <div class="agent-icon">⌘</div>
+      <div class="agent-name">Coding Agent</div>
+      <div class="agent-description">
+        Writes, explains, reviews and debugs software.
+      </div>
+    </div>
 
-  <footer>JARVIS • Built by the Engineer • You approve actions before execution</footer>
+    <div class="agent-card" data-agent="planning">
+      <div class="agent-icon">◈</div>
+      <div class="agent-name">Planning Agent</div>
+      <div class="agent-description">
+        Turns goals into actionable plans and milestones.
+      </div>
+    </div>
+
+    <div class="agent-card" data-agent="productivity">
+      <div class="agent-icon">⚡</div>
+      <div class="agent-name">Productivity Agent</div>
+      <div class="agent-description">
+        Organizes tasks, priorities and reminders.
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <h2 class="section-title">Talk to your agents</h2>
+
+  <textarea
+    id="agentMessage"
+    placeholder="What would you like your AI team to work on?"
+  ></textarea>
+
+  <div class="actions">
+    <button class="primary" id="runAgentBtn">
+      Run specialist ↗
+    </button>
+    <button class="secondary" id="clearAgentBtn">
+      Clear
+    </button>
+  </div>
+
+  <div class="meta" id="agentSelection">
+    Selected: JARVIS Auto
+  </div>
+
+  <div class="notice hidden" id="agentNotice"></div>
+
+  <div class="agent-result hidden" id="agentResult">
+    <div class="result-header">
+      <strong id="agentResultName">Agent response</strong>
+      <span class="result-tag" id="agentResultMeta"></span>
+    </div>
+
+    <div class="agent-result-content" id="agentResultContent"></div>
+  </div>
+</section>
+
+<!-- EXISTING WORKFLOW PLANNER -->
+<section class="panel">
+  <h2 class="section-title">Workflow automation</h2>
+  <p class="section-description">
+    Give JARVIS a goal. It will prepare a workflow plan for your review
+    before anything is executed.
+  </p>
+
+  <textarea
+    id="goal"
+    placeholder="Example: Create a task called Finish my Java practical file..."
+  ></textarea>
+
+  <div class="actions">
+    <button class="primary" id="planBtn">
+      Create a plan ↗
+    </button>
+    <button class="secondary" id="clearPlanBtn">
+      Clear
+    </button>
+  </div>
+
+  <div class="meta">
+    Planning does not execute actions. You stay in control.
+  </div>
+</section>
+
+<section class="panel hidden" id="planPanel">
+  <h2 class="section-title">Proposed plan</h2>
+  <p id="planMessage"></p>
+  <div id="steps"></div>
+  <div class="notice hidden" id="planNotice"></div>
+
+  <div class="actions" id="confirmActions">
+    <button class="primary" id="confirmBtn">
+      Confirm and execute
+    </button>
+    <button class="secondary" id="cancelBtn">
+      Cancel plan
+    </button>
+  </div>
+
+  <div class="meta" id="expiry"></div>
+</section>
+
+<section class="panel hidden" id="resultPanel">
+  <h2 class="section-title">Execution report</h2>
+  <div id="resultMessage"></div>
+  <pre id="resultDetails"
+    style="white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)">
+  </pre>
+</section>
+
+<footer>
+  JARVIS • Built by the Engineer • Intelligent agents with human approval
+</footer>
+
 </div>
 
 <script>
-const API_URL = "http://localhost:3000";
+const API_URL = window.location.origin;
 
 const goalInput = document.getElementById("goal");
 const planBtn = document.getElementById("planBtn");
 const confirmBtn = document.getElementById("confirmBtn");
+
 const planPanel = document.getElementById("planPanel");
 const resultPanel = document.getElementById("resultPanel");
+
 const planMessage = document.getElementById("planMessage");
 const stepsContainer = document.getElementById("steps");
 const planNotice = document.getElementById("planNotice");
 const confirmActions = document.getElementById("confirmActions");
 const expiry = document.getElementById("expiry");
 
+const agentMessage = document.getElementById("agentMessage");
+const runAgentBtn = document.getElementById("runAgentBtn");
+const agentNotice = document.getElementById("agentNotice");
+const agentResult = document.getElementById("agentResult");
+const agentResultName = document.getElementById("agentResultName");
+const agentResultMeta = document.getElementById("agentResultMeta");
+const agentResultContent = document.getElementById("agentResultContent");
+const agentSelection = document.getElementById("agentSelection");
+
+let selectedAgent = "auto";
 let activePlanId = null;
 let activeSessionId = null;
 
 function getSessionId() {
   let id = localStorage.getItem("jarvis_agent_session");
+
   if (!id) {
     id = "jarvis-agent-" + crypto.randomUUID();
     localStorage.setItem("jarvis_agent_session", id);
   }
+
   return id;
 }
 
 function showNotice(element, message, isError = false) {
   element.textContent = message;
   element.classList.remove("hidden", "error");
-  if (isError) element.classList.add("error");
+
+  if (isError) {
+    element.classList.add("error");
+  }
 }
 
 function setBusy(button, busy, busyText, normalText) {
@@ -157,11 +552,142 @@ function setBusy(button, busy, busyText, normalText) {
   button.textContent = busy ? busyText : normalText;
 }
 
+// SPECIALIST SELECTION
+const agentNames = {
+  auto: "JARVIS Auto",
+  research: "Research Agent",
+  coding: "Coding Agent",
+  planning: "Planning Agent",
+  productivity: "Productivity Agent"
+};
+
+document.querySelectorAll(".agent-card").forEach(card => {
+  card.addEventListener("click", () => {
+    document.querySelectorAll(".agent-card").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    card.classList.add("active");
+    selectedAgent = card.dataset.agent;
+
+    agentSelection.textContent =
+      "Selected: " + agentNames[selectedAgent];
+
+    agentNotice.classList.add("hidden");
+  });
+});
+
+// RUN SPECIALIST AGENT
+async function runSpecialist() {
+  const message = agentMessage.value.trim();
+
+  if (!message) {
+    agentMessage.focus();
+    return;
+  }
+
+  setBusy(
+    runAgentBtn,
+    true,
+    "Agent working...",
+    "Run specialist ↗"
+  );
+
+  agentNotice.classList.add("hidden");
+  agentResult.classList.add("hidden");
+
+  try {
+    const payload = {
+      message,
+      sessionId: getSessionId()
+    };
+
+    if (selectedAgent !== "auto") {
+      payload.agent = selectedAgent;
+    }
+
+    const response = await fetch(
+      API_URL + "/api/agent/specialist",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.error || "The specialist could not process your request."
+      );
+    }
+
+    if (!data.handled) {
+      throw new Error(
+        "JARVIS could not select a specialist. Try selecting one manually."
+      );
+    }
+
+    agentResultName.textContent =
+      data.agentName || "Specialist Agent";
+
+    const metadata = [
+      data.provider || "AI",
+      data.model || "",
+      data.routing === "automatic"
+        ? "Automatic routing"
+        : "Manually selected"
+    ].filter(Boolean);
+
+    agentResultMeta.textContent = metadata.join(" • ");
+
+    agentResultContent.textContent = data.reply || "";
+
+    agentResult.classList.remove("hidden");
+
+    showNotice(
+      agentNotice,
+      (data.agentName || "Specialist") + " completed the response."
+    );
+
+    agentResult.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+  } catch (error) {
+    showNotice(agentNotice, error.message, true);
+
+  } finally {
+    setBusy(
+      runAgentBtn,
+      false,
+      "Agent working...",
+      "Run specialist ↗"
+    );
+  }
+}
+
+// CLEAR SPECIALIST INPUT
+document.getElementById("clearAgentBtn").addEventListener("click", () => {
+  agentMessage.value = "";
+  agentResult.classList.add("hidden");
+  agentNotice.classList.add("hidden");
+  agentMessage.focus();
+});
+
+// EXISTING WORKFLOW PLANNER
 function renderPlan(data) {
   planPanel.classList.remove("hidden");
   resultPanel.classList.add("hidden");
+
   stepsContainer.replaceChildren();
-  planMessage.textContent = data.message || "Review the proposed actions below.";
+
+  planMessage.textContent =
+    data.message || "Review the proposed actions below.";
 
   const steps = data.plan?.steps || [];
 
@@ -186,8 +712,8 @@ function renderPlan(data) {
     const details = document.createElement("div");
     details.className = "step-data";
     details.textContent = JSON.stringify(step.input || {}, null, 2);
-    card.append(details);
 
+    card.append(details);
     stepsContainer.append(card);
   });
 
@@ -197,45 +723,71 @@ function renderPlan(data) {
   if (data.requiresConfirmation && activePlanId) {
     confirmActions.classList.remove("hidden");
     confirmBtn.disabled = false;
+
     expiry.textContent = data.expiresInSeconds
-      ? "This plan expires in " + Math.round(data.expiresInSeconds / 60) + " minutes."
+      ? "This plan expires in " +
+        Math.round(data.expiresInSeconds / 60) +
+        " minutes."
       : "";
+
     planNotice.classList.add("hidden");
+
   } else {
     confirmActions.classList.add("hidden");
     expiry.textContent = "";
-    showNotice(planNotice, data.message || "No actions are required.");
+
+    showNotice(
+      planNotice,
+      data.message || "No actions are required."
+    );
   }
 }
 
 async function createPlan() {
   const goal = goalInput.value.trim();
+
   if (!goal) {
     goalInput.focus();
     return;
   }
 
   setBusy(planBtn, true, "Planning...", "Create a plan ↗");
+
   planPanel.classList.add("hidden");
   resultPanel.classList.add("hidden");
 
   try {
-    const response = await fetch(API_URL + "/api/agent/plan", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ goal, sessionId: getSessionId() })
-    });
+    const response = await fetch(
+      API_URL + "/api/agent/plan",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          goal,
+          sessionId: getSessionId()
+        })
+      }
+    );
 
     const data = await response.json();
+
     if (!response.ok || !data.success) {
-      throw new Error(data.error || "JARVIS could not create a plan.");
+      throw new Error(
+        data.error || "JARVIS could not create a plan."
+      );
     }
 
     renderPlan(data);
+
   } catch (error) {
     planPanel.classList.remove("hidden");
+
     showNotice(planNotice, error.message, true);
+
     confirmActions.classList.add("hidden");
+
   } finally {
     setBusy(planBtn, false, "Planning...", "Create a plan ↗");
   }
@@ -247,41 +799,72 @@ async function confirmPlan() {
   const accepted = window.confirm(
     "JARVIS will now execute the actions shown in this plan. Continue?"
   );
+
   if (!accepted) return;
 
-  setBusy(confirmBtn, true, "Executing...", "Confirm and execute");
+  setBusy(
+    confirmBtn,
+    true,
+    "Executing...",
+    "Confirm and execute"
+  );
 
   try {
-    const response = await fetch(API_URL + "/api/agent/confirm", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        planId: activePlanId,
-        sessionId: activeSessionId,
-        confirmed: true
-      })
-    });
+    const response = await fetch(
+      API_URL + "/api/agent/confirm",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          planId: activePlanId,
+          sessionId: activeSessionId,
+          confirmed: true
+        })
+      }
+    );
 
     const data = await response.json();
+
     if (!response.ok || !data.success) {
-      throw new Error(data.error || "Workflow execution failed.");
+      throw new Error(
+        data.error || "Workflow execution failed."
+      );
     }
 
     activePlanId = null;
+
     confirmActions.classList.add("hidden");
     expiry.textContent = "";
 
     resultPanel.classList.remove("hidden");
+
     const status = data.status || "completed";
+
     document.getElementById("resultMessage").textContent =
       data.message || "Execution finished: " + status;
-    document.getElementById("resultDetails").textContent =
-      JSON.stringify(data.workflow || data.execution || data, null, 2);
 
-    showNotice(planNotice, "Plan execution finished: " + status);
-    resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("resultDetails").textContent =
+      JSON.stringify(
+        data.workflow || data.execution || data,
+        null,
+        2
+      );
+
+    showNotice(
+      planNotice,
+      "Plan execution finished: " + status
+    );
+
+    resultPanel.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
   } catch (error) {
     showNotice(planNotice, error.message, true);
+
   } finally {
     confirmBtn.disabled = false;
     confirmBtn.textContent = "Confirm and execute";
@@ -291,24 +874,45 @@ async function confirmPlan() {
 function cancelPlan() {
   activePlanId = null;
   activeSessionId = null;
+
   planPanel.classList.add("hidden");
   stepsContainer.replaceChildren();
   planNotice.classList.add("hidden");
   expiry.textContent = "";
 }
 
-planBtn.addEventListener("click", createPlan);
-confirmBtn.addEventListener("click", confirmPlan);
-document.getElementById("cancelBtn").addEventListener("click", cancelPlan);
-document.getElementById("clearBtn").addEventListener("click", () => {
+function clearPlan() {
   goalInput.value = "";
   cancelPlan();
   resultPanel.classList.add("hidden");
   goalInput.focus();
+}
+
+// EVENT LISTENERS
+runAgentBtn.addEventListener("click", runSpecialist);
+planBtn.addEventListener("click", createPlan);
+confirmBtn.addEventListener("click", confirmPlan);
+
+document.getElementById("cancelBtn")
+  .addEventListener("click", cancelPlan);
+
+document.getElementById("clearPlanBtn")
+  .addEventListener("click", clearPlan);
+
+agentMessage.addEventListener("keydown", event => {
+  if (
+    event.key === "Enter" &&
+    (event.ctrlKey || event.metaKey)
+  ) {
+    runSpecialist();
+  }
 });
 
 goalInput.addEventListener("keydown", event => {
-  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+  if (
+    event.key === "Enter" &&
+    (event.ctrlKey || event.metaKey)
+  ) {
     createPlan();
   }
 });

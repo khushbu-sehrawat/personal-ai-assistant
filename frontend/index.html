@@ -29,10 +29,28 @@ button{cursor:pointer;font-family:inherit}
 }
 .history{display:flex;flex-direction:column;gap:9px;overflow-y:auto}
 .history-item{
-  color:#aaa;padding:10px;border-radius:7px;cursor:pointer;
-  font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+  display:flex;align-items:center;gap:6px;
+  color:#aaa;padding:7px;border-radius:7px;
+  font-size:13px;min-width:0
 }
 .history-item:hover,.history-item.active{background:#222;color:white}
+.history-title{
+  flex:1;min-width:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;
+  cursor:pointer;padding:4px
+}
+.delete-chat{
+  flex-shrink:0;width:28px;height:28px;
+  background:transparent;border:1px solid transparent;
+  color:#777;border-radius:6px;font-size:16px;
+  opacity:0;transition:.2s
+}
+.history-item:hover .delete-chat,
+.history-item.active .delete-chat{opacity:1}
+.delete-chat:hover{
+  background:#442222;border-color:#774444;color:#ff7777
+}
+.empty-history{color:#666;font-size:12px;padding:10px 4px}
 .status{margin-top:auto;color:#aaa;font-size:12px}
 .status-dot{
   display:inline-block;width:8px;height:8px;background:#55d68b;
@@ -76,6 +94,18 @@ header p{font-size:11px;color:#777;margin-top:5px}
 .assistant{
   align-self:flex-start;background:#191919;border:1px solid #303030;
   border-bottom-left-radius:3px
+}
+.agent-label{
+  display:inline-block;
+  margin-bottom:9px;
+  padding:4px 8px;
+  border:1px solid #3b5145;
+  border-radius:5px;
+  color:#78d9a2;
+  background:#142019;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:1.2px;
 }
 .typing,.voice-status{color:#888;font-size:12px;text-align:center}
 .reminder-section{padding:0 8%;display:none}
@@ -188,7 +218,8 @@ textarea::placeholder{color:#777}
 </main>
 
 <script>
-const API_URL = "http://localhost:3000";
+// Use the same origin as the frontend instead of hardcoding localhost.
+const API_URL = window.location.origin;
 
 const chatArea = document.getElementById("chatArea");
 const input = document.getElementById("messageInput");
@@ -209,6 +240,7 @@ try {
   conversations = JSON.parse(
     localStorage.getItem("jarvis_conversations") || "[]"
   );
+
   if (!Array.isArray(conversations)) conversations = [];
 } catch {
   conversations = [];
@@ -228,39 +260,104 @@ function createSessionId() {
 }
 
 function saveConversations() {
-  localStorage.setItem("jarvis_conversations", JSON.stringify(conversations));
+  localStorage.setItem(
+    "jarvis_conversations",
+    JSON.stringify(conversations)
+  );
 }
 
+// CONVERSATION HISTORY AND DELETION
 function renderHistory() {
   historyBox.replaceChildren();
+
+  if (conversations.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-history";
+    empty.textContent = "No conversations yet.";
+    historyBox.appendChild(empty);
+    return;
+  }
 
   conversations.forEach(conversation => {
     const item = document.createElement("div");
     item.className = "history-item";
-    item.textContent = conversation.title || "Conversation";
 
     if (conversation.id === sessionId) {
       item.classList.add("active");
     }
 
-    item.addEventListener("click", () => {
+    const title = document.createElement("div");
+    title.className = "history-title";
+    title.textContent = conversation.title || "Conversation";
+
+    title.addEventListener("click", () => {
       stopSpeaking();
       stopListening();
       loadConversation(conversation.id);
     });
 
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-chat";
+    deleteButton.type = "button";
+    deleteButton.title = "Delete conversation";
+    deleteButton.setAttribute("aria-label", "Delete conversation");
+    deleteButton.textContent = "×";
+
+    deleteButton.addEventListener("click", event => {
+      event.stopPropagation();
+      deleteConversation(conversation.id);
+    });
+
+    item.append(title, deleteButton);
     historyBox.appendChild(item);
   });
 }
 
-function addMessage(text, role) {
+function deleteConversation(id) {
+  const conversation = conversations.find(item => item.id === id);
+  if (!conversation) return;
+
+  const confirmed = window.confirm(
+    `Delete "${conversation.title || "Conversation"}"?\n\nThis removes its history from this browser. This cannot be undone.`
+  );
+
+  if (!confirmed) return;
+
+  conversations = conversations.filter(item => item.id !== id);
+  saveConversations();
+
+  if (sessionId === id) {
+    startNewChat();
+  } else {
+    renderHistory();
+  }
+
+  voiceStatus.textContent = "Conversation deleted.";
+}
+
+// MESSAGE DISPLAY
+function addMessage(text, role, metadata = {}) {
   const welcome = document.getElementById("welcome");
   if (welcome) welcome.remove();
 
   const message = document.createElement("div");
   message.className = `message ${role}`;
-  message.textContent = text;
 
+  // Show a specialist label only when the backend identifies one.
+  if (role === "assistant" && metadata.agent) {
+    const label = document.createElement("div");
+    label.className = "agent-label";
+    label.textContent = (
+      metadata.agentName || `${metadata.agent} agent`
+    ).toUpperCase();
+
+    message.appendChild(label);
+  }
+
+  const content = document.createElement("div");
+  content.textContent = text;
+
+  message.appendChild(content);
   chatArea.appendChild(message);
   chatArea.scrollTop = chatArea.scrollHeight;
 }
@@ -270,6 +367,7 @@ function startNewChat() {
   stopListening();
 
   sessionId = createSessionId();
+
   chatArea.innerHTML = `
     <div class="welcome" id="welcome">
       <div class="orb">J</div>
@@ -326,6 +424,7 @@ voiceToggle.addEventListener("click", () => {
 // SEND CHAT MESSAGE
 async function sendMessage() {
   const message = input.value.trim();
+
   if (!message || sendButton.disabled || loadingHistory) return;
 
   const currentMessage = message;
@@ -358,21 +457,40 @@ async function sendMessage() {
       throw new Error(data.error || "Unable to contact JARVIS.");
     }
 
-    addMessage(data.reply, "assistant");
+    // Specialist responses carry agent metadata from the backend.
+    const agentMetadata =
+      data.type === "specialist_agent" && data.agent
+        ? {
+            agent: data.agent,
+            agentName: data.agentName
+          }
+        : {};
+
+    addMessage(data.reply, "assistant", agentMetadata);
     speakResponse(data.reply);
 
-    let conversation = conversations.find(item => item.id === sessionId);
+    let conversation = conversations.find(
+      item => item.id === sessionId
+    );
 
     if (!conversation) {
       conversation = {
         id: sessionId,
         title: currentMessage.slice(0, 35)
       };
+
       conversations.unshift(conversation);
     }
 
     saveConversations();
     renderHistory();
+
+    if (data.type === "specialist_agent") {
+      voiceStatus.textContent =
+        `${data.agentName || "Specialist Agent"} handled your request.`;
+    } else {
+      voiceStatus.textContent = "JARVIS is ready.";
+    }
 
   } catch (error) {
     addMessage(
@@ -405,7 +523,9 @@ async function loadConversation(id) {
       throw new Error(data.error || "Could not load conversation.");
     }
 
-    const messages = Array.isArray(data.messages) ? data.messages : [];
+    const messages = Array.isArray(data.messages)
+      ? data.messages
+      : [];
 
     sessionId = id;
     chatArea.replaceChildren();
@@ -431,7 +551,8 @@ async function loadConversation(id) {
 
   } catch (error) {
     console.error("Conversation history error:", error);
-    voiceStatus.textContent = "Unable to load conversation: " + error.message;
+    voiceStatus.textContent =
+      "Unable to load conversation: " + error.message;
   } finally {
     loadingHistory = false;
     sendButton.disabled = false;
@@ -473,7 +594,10 @@ notificationToggle.addEventListener("click", async () => {
 });
 
 function notifyReminder(reminder) {
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  if (
+    !("Notification" in window) ||
+    Notification.permission !== "granted"
+  ) return;
 
   const notification = new Notification("JARVIS Reminder", {
     body: reminder.title,
@@ -490,6 +614,7 @@ function notifyReminder(reminder) {
 // REMINDER DISPLAY
 function renderReminder(reminder) {
   const id = String(reminder.id);
+
   if (visibleReminders.has(id)) return;
 
   visibleReminders.add(id);
@@ -507,6 +632,7 @@ function renderReminder(reminder) {
   time.className = "reminder-time";
 
   const dueAt = reminder.due_at || reminder.dueAt;
+
   time.textContent = dueAt
     ? "Scheduled: " + new Date(dueAt).toLocaleString()
     : "Due now";
@@ -587,10 +713,13 @@ async function checkDueReminders() {
       throw new Error(data.error || "Reminder check failed.");
     }
 
-    const reminders = Array.isArray(data.reminders) ? data.reminders : [];
+    const reminders = Array.isArray(data.reminders)
+      ? data.reminders
+      : [];
 
     reminders.forEach(reminder => {
       const id = String(reminder.id);
+
       renderReminder(reminder);
 
       if (!announcedReminders.has(id)) {
@@ -642,11 +771,14 @@ if (SpeechRecognition) {
       }
     }
 
-    if (finalTranscript) speechToSend += finalTranscript;
+    if (finalTranscript) {
+      speechToSend += finalTranscript;
+    }
 
     input.value = (speechToSend + interimTranscript).trim();
     input.style.height = "auto";
-    input.style.height = Math.min(input.scrollHeight, 130) + "px";
+    input.style.height =
+      Math.min(input.scrollHeight, 130) + "px";
   };
 
   recognition.onerror = event => {
@@ -660,7 +792,8 @@ if (SpeechRecognition) {
 
     if (speechToSend.trim()) {
       input.value = speechToSend.trim();
-      voiceStatus.textContent = "Voice command received. Sending to JARVIS...";
+      voiceStatus.textContent =
+        "Voice command received. Sending to JARVIS...";
       sendMessage();
     } else {
       voiceStatus.textContent = "Voice assistant ready";
@@ -669,19 +802,23 @@ if (SpeechRecognition) {
 
 } else {
   micButton.disabled = true;
-  micButton.title = "Speech recognition is not supported in this browser";
+  micButton.title =
+    "Speech recognition is not supported in this browser";
+
   voiceStatus.textContent =
     "Speech recognition is not supported in this browser. Try Chrome.";
 }
 
 function startListening() {
   if (!recognition || isListening) return;
+
   stopSpeaking();
 
   try {
     recognition.start();
   } catch {
-    voiceStatus.textContent = "Unable to start microphone. Please try again.";
+    voiceStatus.textContent =
+      "Unable to start microphone. Please try again.";
   }
 }
 
@@ -706,7 +843,8 @@ input.addEventListener("keydown", event => {
 
 input.addEventListener("input", () => {
   input.style.height = "auto";
-  input.style.height = Math.min(input.scrollHeight, 130) + "px";
+  input.style.height =
+    Math.min(input.scrollHeight, 130) + "px";
 });
 
 newChatButton.addEventListener("click", startNewChat);

@@ -7,7 +7,6 @@ const path = require("node:path");
 const {
     saveMessage,
     getMessages,
-    saveMemory,
     getMemories,
     deleteMemory,
     getWorkflows
@@ -15,6 +14,10 @@ const {
 
 const { processIntelligence } =
     require("./intelligence-coordinator");
+
+const {
+    coordinateAgentRequest
+} = require("./specialist-agent-engine");
 
 const {
     reviewMemoryQueue,
@@ -32,6 +35,8 @@ const {
 
 const researchRouter = require("./research-routes");
 const agentRouter = require("./agent-routes");
+const specialistAgentRouter = require("./specialist-agent-routes");
+
 const knowledgeBootstrap = require("./knowledge-bootstrap");
 const knowledgeService = require("./knowledge-service");
 const approvalBootstrap = require("./approval-bootstrap");
@@ -44,6 +49,7 @@ app.use(express.json({ limit: "20kb" }));
 
 app.use("/api", researchRouter);
 app.use("/api", agentRouter);
+app.use("/api", specialistAgentRouter);
 app.use("/api/task-manager", taskManagerRoutes);
 
 app.use(express.static(frontendPath));
@@ -65,7 +71,7 @@ app.get("/api/status", (req, res) => {
     res.json({
         assistant: "JARVIS",
         status: "online",
-        version: "1.9.0",
+        version: "2.0.0",
         aiProvider: process.env.AI_PROVIDER || "mock",
         intelligenceCoordinator: "enabled",
         memorySystem: "enabled",
@@ -75,6 +81,8 @@ app.get("/api/status", (req, res) => {
         workflowEngine: "enabled",
         researchEngine: "enabled",
         agentEngine: "enabled",
+        specialistAgentEngine: "enabled",
+        automaticSpecialistRouting: "enabled",
         knowledgeEngine: knowledgeStatus,
         approvalEngine: approvalBootstrap.getBootstrapStatus()
     });
@@ -105,9 +113,10 @@ app.post("/api/chat", async (req, res) => {
 
         const cleanMessage = message.trim();
 
+        // Save the user's message once.
         saveMessage(sessionId, "user", cleanMessage);
 
-        // Preserve the existing task chat system.
+        // PRIORITY 1: Existing task command system.
         const taskResponse = handleTaskChat(cleanMessage);
 
         if (taskResponse) {
@@ -116,11 +125,48 @@ app.post("/api/chat", async (req, res) => {
             return res.json({
                 success: true,
                 reply: taskResponse,
-                type: "task"
+                type: "task",
+                agent: null
             });
         }
 
-        // Send memory, commands and conversations through the coordinator.
+        // PRIORITY 2: Automatic specialist agent routing.
+        const specialistResult = await coordinateAgentRequest({
+            message: cleanMessage,
+            sessionId
+        });
+
+        if (
+            specialistResult &&
+            specialistResult.handled === true
+        ) {
+            const reply = specialistResult.reply;
+
+            if (typeof reply !== "string" || !reply.trim()) {
+                throw new Error(
+                    "The specialist agent returned an empty response."
+                );
+            }
+
+            // Save specialist response in the same conversation history.
+            saveMessage(sessionId, "assistant", reply);
+
+            return res.json({
+                success: true,
+                reply,
+                type: "specialist_agent",
+                agent: specialistResult.agent || null,
+                agentName: specialistResult.agentName || null,
+                routing: specialistResult.routing || "automatic",
+                provider: specialistResult.provider || null,
+                model: specialistResult.model || null,
+                fallbackUsed: Boolean(specialistResult.fallbackUsed),
+                memoryUsed: Boolean(specialistResult.memoryUsed),
+                researchUsed: Boolean(specialistResult.researchUsed)
+            });
+        }
+
+        // PRIORITY 3: Existing intelligence coordinator.
         const result = await processIntelligence({
             message: cleanMessage,
             sessionId
@@ -147,7 +193,8 @@ app.post("/api/chat", async (req, res) => {
             memoryData: result.memoryData || null,
             memorySuggestions: result.memorySuggestions || [],
             contextStats: result.contextStats || null,
-            capabilities: result.capabilities || []
+            capabilities: result.capabilities || [],
+            agent: null
         });
 
     } catch (error) {
@@ -175,7 +222,7 @@ app.get("/api/history/:sessionId", (req, res) => {
     }
 });
 
-// EXISTING DATABASE MEMORY ENDPOINTS
+// DATABASE MEMORY ENDPOINTS
 app.get("/api/memories", (req, res) => {
     try {
         res.json({
@@ -207,8 +254,6 @@ app.delete("/api/memories/:key", (req, res) => {
 });
 
 // MEMORY APPROVAL API
-
-// Retrieve pending suggestions for a session.
 app.get("/api/memory/pending", (req, res) => {
     try {
         const sessionId = req.query.sessionId || "default";
@@ -239,7 +284,7 @@ app.get("/api/memory/pending", (req, res) => {
     }
 });
 
-// Approve a pending suggestion.
+// APPROVE MEMORY
 app.post("/api/memory/approve/:id", (req, res) => {
     try {
         const sessionId = req.body.sessionId || "default";
@@ -273,7 +318,7 @@ app.post("/api/memory/approve/:id", (req, res) => {
     }
 });
 
-// Reject a pending suggestion.
+// REJECT MEMORY
 app.post("/api/memory/reject/:id", (req, res) => {
     try {
         const sessionId = req.body.sessionId || "default";
