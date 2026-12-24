@@ -1,27 +1,14 @@
-
 "use strict";
-
-/*
- * JARVIS TASK METADATA STORE
- * Feature 2 of 7
- *
- * Persistent metadata for existing tasks.
- * Uses a separate JSON file and does not modify task-manager.db.
- */
 
 const fs = require("node:fs");
 const path = require("node:path");
+const taskManager = require("./task-manager");
 
 const DATA_DIRECTORY = path.join(__dirname, "data");
-const DATA_FILE = path.join(
-    DATA_DIRECTORY,
-    "task-metadata.json"
-);
+const DATA_FILE = path.join(DATA_DIRECTORY, "task-metadata.json");
 
 function ensureStorage() {
-    if (!fs.existsSync(DATA_DIRECTORY)) {
-        fs.mkdirSync(DATA_DIRECTORY, { recursive: true });
-    }
+    fs.mkdirSync(DATA_DIRECTORY, { recursive: true });
 
     if (!fs.existsSync(DATA_FILE)) {
         fs.writeFileSync(
@@ -36,8 +23,7 @@ function readStorage() {
     ensureStorage();
 
     try {
-        const content = fs.readFileSync(DATA_FILE, "utf8");
-        const parsed = JSON.parse(content);
+        const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
 
         if (
             !parsed ||
@@ -50,11 +36,8 @@ function readStorage() {
         }
 
         return parsed;
-
     } catch (error) {
-        throw new Error(
-            `Could not read task metadata: ${error.message}`
-        );
+        throw new Error(`Could not read task metadata: ${error.message}`);
     }
 }
 
@@ -90,10 +73,16 @@ function validateTaskId(taskId) {
     return id;
 }
 
+function getActualTasks() {
+    return taskManager.getTasks("all");
+}
+
+function getActualTask(taskId) {
+    return taskManager.getTask(Number(taskId));
+}
+
 function cleanText(value, field, maxLength = 200) {
-    if (value === undefined || value === null) {
-        return "";
-    }
+    if (value === undefined || value === null) return "";
 
     if (typeof value !== "string") {
         throw new Error(`${field} must be text.`);
@@ -110,13 +99,7 @@ function cleanText(value, field, maxLength = 200) {
 
 function validatePriority(priority) {
     const value = String(priority || "medium").toLowerCase();
-
-    const allowed = [
-        "low",
-        "medium",
-        "high",
-        "critical"
-    ];
+    const allowed = ["low", "medium", "high", "critical"];
 
     if (!allowed.includes(value)) {
         throw new Error(
@@ -128,9 +111,7 @@ function validatePriority(priority) {
 }
 
 function validateDeadline(value) {
-    if (value === null || value === "") {
-        return null;
-    }
+    if (value === null || value === "") return null;
 
     const date = new Date(value);
 
@@ -159,6 +140,26 @@ function validateProgress(value) {
     return Math.round(progress);
 }
 
+function validateDuration(value) {
+    if (value === undefined || value === null || value === "") {
+        return null;
+    }
+
+    const duration = Number(value);
+
+    if (
+        !Number.isInteger(duration) ||
+        duration < 1 ||
+        duration > 1440
+    ) {
+        throw new Error(
+            "Estimated duration must be between 1 and 1440 minutes."
+        );
+    }
+
+    return duration;
+}
+
 function validateTags(tags) {
     if (tags === undefined) return [];
 
@@ -179,7 +180,7 @@ function validateTags(tags) {
     ].slice(0, 20);
 }
 
-function validateDependencies(dependencies, taskId) {
+function validateDependencies(dependencies, taskId, allTasks) {
     if (dependencies === undefined) return [];
 
     if (!Array.isArray(dependencies)) {
@@ -187,27 +188,70 @@ function validateDependencies(dependencies, taskId) {
     }
 
     const result = [
-        ...new Set(
-            dependencies.map(id => validateTaskId(id))
-        )
+        ...new Set(dependencies.map(id => validateTaskId(id)))
     ];
 
     if (result.includes(taskId)) {
-        throw new Error(
-            "A task cannot depend on itself."
-        );
+        throw new Error("A task cannot depend on itself.");
     }
 
     if (result.length > 50) {
-        throw new Error(
-            "A task cannot have more than 50 dependencies."
-        );
+        throw new Error("A task cannot have more than 50 dependencies.");
+    }
+
+    const validIds = new Set(allTasks.map(task => String(task.id)));
+
+    for (const dependencyId of result) {
+        if (!validIds.has(dependencyId)) {
+            throw new Error(
+                `Dependency task ${dependencyId} does not exist.`
+            );
+        }
     }
 
     return result;
 }
 
-function normalizeMetadata(input, taskId, existing = {}) {
+function validateNoDependencyCycle(taskId, dependencies, storage) {
+    const graph = {};
+
+    for (const [id, metadata] of Object.entries(storage.tasks)) {
+        graph[id] = Array.isArray(metadata.dependencies)
+            ? metadata.dependencies.map(String)
+            : [];
+    }
+
+    graph[taskId] = dependencies.map(String);
+
+    const visiting = new Set();
+    const visited = new Set();
+
+    function visit(id) {
+        if (visiting.has(id)) return true;
+        if (visited.has(id)) return false;
+
+        visiting.add(id);
+
+        for (const dependencyId of graph[id] || []) {
+            if (visit(dependencyId)) return true;
+        }
+
+        visiting.delete(id);
+        visited.add(id);
+
+        return false;
+    }
+
+    for (const id of Object.keys(graph)) {
+        if (visit(id)) {
+            throw new Error(
+                "This dependency would create a task dependency cycle."
+            );
+        }
+    }
+}
+
+function normalizeMetadata(input, taskId, existing = {}, allTasks, storage) {
     if (!input || typeof input !== "object" || Array.isArray(input)) {
         throw new Error("Task metadata must be an object.");
     }
@@ -219,14 +263,13 @@ function normalizeMetadata(input, taskId, existing = {}) {
         "tags",
         "progress",
         "dependencies",
-        "notes"
+        "notes",
+        "estimatedDurationMinutes"
     ];
 
     for (const field of Object.keys(input)) {
         if (!allowedFields.includes(field)) {
-            throw new Error(
-                `Unsupported metadata field: ${field}`
-            );
+            throw new Error(`Unsupported metadata field: ${field}`);
         }
     }
 
@@ -237,7 +280,9 @@ function normalizeMetadata(input, taskId, existing = {}) {
         tags: existing.tags || [],
         progress: existing.progress ?? 0,
         dependencies: existing.dependencies || [],
-        notes: existing.notes || ""
+        notes: existing.notes || "",
+        estimatedDurationMinutes:
+            existing.estimatedDurationMinutes ?? null
     };
 
     if ("priority" in input) {
@@ -249,11 +294,8 @@ function normalizeMetadata(input, taskId, existing = {}) {
     }
 
     if ("category" in input) {
-        metadata.category = cleanText(
-            input.category,
-            "Category",
-            80
-        ) || "general";
+        metadata.category =
+            cleanText(input.category, "Category", 80) || "general";
     }
 
     if ("tags" in input) {
@@ -267,32 +309,48 @@ function normalizeMetadata(input, taskId, existing = {}) {
     if ("dependencies" in input) {
         metadata.dependencies = validateDependencies(
             input.dependencies,
-            taskId
+            taskId,
+            allTasks
+        );
+
+        validateNoDependencyCycle(
+            taskId,
+            metadata.dependencies,
+            storage
         );
     }
 
     if ("notes" in input) {
-        metadata.notes = cleanText(
-            input.notes,
-            "Notes",
-            3000
+        metadata.notes = cleanText(input.notes, "Notes", 3000);
+    }
+
+    if ("estimatedDurationMinutes" in input) {
+        metadata.estimatedDurationMinutes = validateDuration(
+            input.estimatedDurationMinutes
         );
     }
 
     return metadata;
 }
 
-// Create or update metadata for a task.
 function saveTaskMetadata(taskId, input) {
     const id = validateTaskId(taskId);
-    const storage = readStorage();
+    const actualTask = getActualTask(id);
 
+    if (!actualTask) {
+        throw new Error("Cannot save metadata: task does not exist.");
+    }
+
+    const allTasks = getActualTasks();
+    const storage = readStorage();
     const existing = storage.tasks[id] || {};
 
     const metadata = normalizeMetadata(
         input,
         id,
-        existing
+        existing,
+        allTasks,
+        storage
     );
 
     const now = new Date().toISOString();
@@ -312,22 +370,63 @@ function saveTaskMetadata(taskId, input) {
     };
 }
 
-// Retrieve metadata for one task.
 function getTaskMetadata(taskId) {
     const id = validateTaskId(taskId);
-    const storage = readStorage();
 
+    if (!getActualTask(id)) return null;
+
+    const storage = readStorage();
     return storage.tasks[id] || null;
 }
 
-// Retrieve metadata for every task.
+/*
+ * Returns actual task-manager records enriched with saved metadata.
+ * The SQLite task remains the source of truth for task identity,
+ * title, description, status and timestamps.
+ */
 function getAllTaskMetadata() {
     const storage = readStorage();
+    const actualTasks = getActualTasks();
 
-    return Object.values(storage.tasks);
+    return actualTasks.map(task => {
+        const id = String(task.id);
+        const metadata = storage.tasks[id] || {};
+
+        const completed = task.status === "completed";
+
+        return {
+            ...task,
+            taskId: id,
+            title: task.title,
+            description: task.description || "",
+            status: task.status,
+            state: task.status,
+            completed,
+            completedAt: task.completed_at || null,
+            completed_at: task.completed_at || null,
+            createdAt: task.created_at || null,
+            created_at: task.created_at || null,
+
+            priority: metadata.priority || task.priority || "medium",
+            deadline: metadata.deadline || task.due_date || null,
+            dueDate: metadata.deadline || task.due_date || null,
+            due_date: task.due_date || null,
+
+            category: metadata.category || "general",
+            tags: metadata.tags || [],
+            progress: completed
+                ? 100
+                : Number(metadata.progress) || 0,
+            dependencies: metadata.dependencies || [],
+            notes: metadata.notes || "",
+            estimatedDurationMinutes:
+                metadata.estimatedDurationMinutes || null,
+
+            metadataUpdatedAt: metadata.updatedAt || null
+        };
+    });
 }
 
-// Remove metadata for a task.
 function deleteTaskMetadata(taskId) {
     const id = validateTaskId(taskId);
     const storage = readStorage();
@@ -341,6 +440,12 @@ function deleteTaskMetadata(taskId) {
 
     delete storage.tasks[id];
 
+    // Remove references to the deleted task from other metadata.
+    for (const metadata of Object.values(storage.tasks)) {
+        metadata.dependencies = (metadata.dependencies || [])
+            .filter(dependencyId => String(dependencyId) !== id);
+    }
+
     writeStorage(storage);
 
     return {
@@ -349,7 +454,6 @@ function deleteTaskMetadata(taskId) {
     };
 }
 
-// Find tasks by category.
 function getTasksByCategory(category) {
     const cleanCategory = cleanText(
         category,
@@ -358,11 +462,10 @@ function getTasksByCategory(category) {
     ).toLowerCase();
 
     return getAllTaskMetadata().filter(task =>
-        task.category.toLowerCase() === cleanCategory
+        String(task.category).toLowerCase() === cleanCategory
     );
 }
 
-// Find tasks by priority.
 function getTasksByPriority(priority) {
     const cleanPriority = validatePriority(priority);
 
@@ -371,7 +474,6 @@ function getTasksByPriority(priority) {
     );
 }
 
-// Get tasks with upcoming deadlines.
 function getUpcomingDeadlines(days = 7) {
     const safeDays = Number(days);
 
@@ -380,9 +482,7 @@ function getUpcomingDeadlines(days = 7) {
         safeDays < 1 ||
         safeDays > 365
     ) {
-        throw new Error(
-            "Days must be between 1 and 365."
-        );
+        throw new Error("Days must be between 1 and 365.");
     }
 
     const now = Date.now();
@@ -390,7 +490,9 @@ function getUpcomingDeadlines(days = 7) {
 
     return getAllTaskMetadata()
         .filter(task => {
-            if (!task.deadline) return false;
+            if (!task.deadline || task.status === "completed") {
+                return false;
+            }
 
             const deadline = new Date(task.deadline).getTime();
 

@@ -1,87 +1,177 @@
-const { DatabaseSync } = require("node:sqlite");
-const path = require("node:path");
 
-const db = new DatabaseSync(
-    path.join(__dirname, "task-manager.db")
-);
+const taskManager = require("./task-manager");
 
-db.exec(`
-    CREATE TABLE IF NOT EXISTS managed_tasks (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
-        description TEXT DEFAULT '',
-        priority TEXT DEFAULT 'medium',
-        due_date TEXT,
-        status TEXT DEFAULT 'pending',
-        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-        completed_at TEXT
-    )
-`);
+function normalizeText(value) {
+    return String(value || "").trim().replace(/\s+/g, " ");
+}
 
-function createTask({ title, description = "", priority = "medium", due_date = null }) {
-    if (typeof title !== "string" || !title.trim()) {
-        throw new Error("Task title is required.");
+function getPriority(text) {
+    const match = text.match(/\b(high|medium|low)\s+priority\b/i);
+    return match ? match[1].toLowerCase() : "medium";
+}
+
+function cleanTitle(value) {
+    return normalizeText(value)
+        .replace(/\s+(?:with\s+)?(?:high|medium|low)\s+priority\b/ig, "")
+        .replace(/[.!?]+$/, "")
+        .trim();
+}
+
+function findTask(searchTitle, status = "all") {
+    const query = normalizeText(searchTitle).toLowerCase();
+
+    if (!query) return null;
+
+    return taskManager.getTasks(status).find(task =>
+        task.title.toLowerCase().includes(query)
+    ) || null;
+}
+
+function handleTaskChat(message) {
+    if (typeof message !== "string" || !message.trim()) {
+        return null;
     }
 
-    if (!["low", "medium", "high"].includes(priority)) {
-        throw new Error("Invalid priority.");
+    const text = normalizeText(message);
+
+    try {
+        // SHOW TASKS
+        const showMatch = text.match(
+            /^(?:jarvis[, ]*)?(?:please\s+)?(?:show|list|display|view)\s+(?:(?:my|all|pending|incomplete|completed|done)\s+)*(?:tasks?|task list)$/i
+        );
+
+        if (showMatch) {
+            const status = /\b(pending|incomplete)\b/i.test(text)
+                ? "pending"
+                : /\b(completed|done|finished)\b/i.test(text)
+                    ? "completed"
+                    : "all";
+
+            const tasks = taskManager.getTasks(status);
+
+            if (!tasks.length) {
+                return `You have no ${status === "all" ? "" : status + " "}tasks right now.`;
+            }
+
+            return "Here are your tasks:\n\n" +
+                tasks.map((task, index) =>
+                    `${index + 1}. ${task.title} — ${task.priority} priority — ${task.status}`
+                ).join("\n");
+        }
+
+        // CREATE TASK
+        const createPatterns = [
+            // Create a high priority task named Prepare Java viva
+            /^(?:jarvis[, ]*)?(?:please\s+)?(?:add|create|make)\s+(?:(?:a|an)\s+)?(?:(high|medium|low)\s+priority\s+)?(?:new\s+)?task\s+(?:named|called|titled)\s+(.+)$/i,
+
+            // Create a task to revise Java
+            /^(?:jarvis[, ]*)?(?:please\s+)?(?:add|create|make)\s+(?:(?:a|an)\s+)?(?:(high|medium|low)\s+priority\s+)?(?:new\s+)?task\s+(?:to\s+)?(.+)$/i,
+
+            // Add revise Java to my tasks
+            /^(?:jarvis[, ]*)?(?:please\s+)?(?:add|create|make)\s+(.+?)\s+to\s+my\s+tasks$/i
+        ];
+
+        let createMatch = null;
+        let title = "";
+        let priority = getPriority(text);
+
+        for (let index = 0; index < createPatterns.length; index++) {
+            createMatch = text.match(createPatterns[index]);
+
+            if (createMatch) {
+                if (index < 2) {
+                    priority = createMatch[1]
+                        ? createMatch[1].toLowerCase()
+                        : priority;
+
+                    title = cleanTitle(createMatch[2]);
+                } else {
+                    title = cleanTitle(createMatch[1]);
+                }
+
+                break;
+            }
+        }
+
+        if (createMatch) {
+            if (!title) {
+                return "Please tell me the task title.";
+            }
+
+            const descriptionMatch = text.match(
+                /\bdescription\s*:\s*(.+)$/i
+            );
+
+            const task = taskManager.createTask({
+                title,
+                description: descriptionMatch
+                    ? normalizeText(descriptionMatch[1])
+                    : "",
+                priority
+            });
+
+            if (!task || !task.id) {
+                throw new Error("Task creation could not be verified.");
+            }
+
+            return `Task created successfully: "${task.title}" with ${task.priority} priority.`;
+        }
+
+        // COMPLETE TASK
+        const completeMatch = text.match(
+            /^(?:jarvis[, ]*)?(?:please\s+)?(?:mark|complete|finish)\s+(?:the\s+)?(?:task\s+)?(.+?)(?:\s+as\s+completed)?$/i
+        );
+
+        if (completeMatch) {
+            const searchTitle = normalizeText(completeMatch[1])
+                .replace(/^["']|["']$/g, "");
+
+            const task = findTask(searchTitle, "pending");
+
+            if (!task) {
+                return `I couldn't find a pending task matching "${searchTitle}".`;
+            }
+
+            const completed = taskManager.completeTask(task.id);
+
+            if (!completed || completed.status !== "completed") {
+                throw new Error("Task completion could not be verified.");
+            }
+
+            return `Done! "${completed.title}" has been marked as completed.`;
+        }
+
+        // DELETE TASK
+        const deleteMatch = text.match(
+            /^(?:jarvis[, ]*)?(?:please\s+)?(?:delete|remove)\s+(?:the\s+)?(?:task\s+)?(.+)$/i
+        );
+
+        if (deleteMatch) {
+            const searchTitle = normalizeText(deleteMatch[1])
+                .replace(/^["']|["']$/g, "");
+
+            const task = findTask(searchTitle);
+
+            if (!task) {
+                return `I couldn't find a task matching "${searchTitle}".`;
+            }
+
+            const deleted = taskManager.deleteTask(task.id);
+
+            if (!deleted) {
+                throw new Error("Task deletion could not be verified.");
+            }
+
+            return `Task "${task.title}" has been deleted.`;
+        }
+
+        return null;
+
+    } catch (error) {
+        console.error("JARVIS task-chat error:", error);
+
+        return `I couldn't complete that task operation. ${error.message}`;
     }
-
-    const result = db.prepare(`
-        INSERT INTO managed_tasks
-        (title, description, priority, due_date)
-        VALUES (?, ?, ?, ?)
-    `).run(title.trim(), description, priority, due_date);
-
-    return getTask(Number(result.lastInsertRowid));
 }
 
-function getTasks(status = "all") {
-    if (!["all", "pending", "completed"].includes(status)) {
-        throw new Error("Invalid task status.");
-    }
-
-    if (status === "all") {
-        return db.prepare(`
-            SELECT * FROM managed_tasks
-            ORDER BY created_at DESC
-        `).all();
-    }
-
-    return db.prepare(`
-        SELECT * FROM managed_tasks
-        WHERE status = ?
-        ORDER BY created_at DESC
-    `).all(status);
-}
-
-function getTask(id) {
-    return db.prepare(`
-        SELECT * FROM managed_tasks WHERE id = ?
-    `).get(Number(id));
-}
-
-function completeTask(id) {
-    db.prepare(`
-        UPDATE managed_tasks
-        SET status = 'completed',
-            completed_at = CURRENT_TIMESTAMP
-        WHERE id = ?
-    `).run(Number(id));
-
-    return getTask(id);
-}
-
-function deleteTask(id) {
-    return db.prepare(`
-        DELETE FROM managed_tasks WHERE id = ?
-    `).run(Number(id)).changes > 0;
-}
-
-module.exports = {
-    createTask,
-    getTasks,
-    getTask,
-    completeTask,
-    deleteTask
-};
+module.exports = { handleTaskChat };

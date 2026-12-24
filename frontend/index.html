@@ -4,163 +4,277 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b18">
 <title>JARVIS | Personal AI</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
+:root{
+  --bg:#090b18;
+  --panel:#111426;
+  --panel2:#171a30;
+  --border:rgba(204,184,143,.17);
+  --gold:#d9bd83;
+  --gold2:#f0d8a6;
+  --lavender:#b9a6e8;
+  --silver:#d9dce9;
+  --muted:#858ba5;
+  --text:#f1eff8;
+  --green:#79d9ad;
+  --red:#ed888e;
+}
 *{margin:0;padding:0;box-sizing:border-box}
 body{
-  background:#090909;color:#f5f5f5;
-  font-family:Inter,Arial,sans-serif;height:100vh;
-  display:flex;overflow:hidden
+  height:100vh;display:flex;overflow:hidden;
+  color:var(--text);font-family:"DM Sans",Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 75% 10%,rgba(111,85,157,.17),transparent 38%),
+    radial-gradient(ellipse at 10% 90%,rgba(115,67,87,.13),transparent 35%),
+    var(--bg);
 }
-button{cursor:pointer;font-family:inherit}
+button{cursor:pointer;font:inherit}
+button:disabled{opacity:.4;cursor:not-allowed}
 .sidebar{
-  width:260px;background:#111;border-right:1px solid #262626;
-  padding:25px 18px;display:flex;flex-direction:column;gap:25px
+  width:265px;flex-shrink:0;padding:27px 18px;
+  display:flex;flex-direction:column;gap:25px;
+  background:rgba(10,12,26,.88);
+  border-right:1px solid var(--border);
 }
-.brand{font-size:24px;letter-spacing:5px;font-weight:700}
-.brand span{color:#888}
+.brand{
+  font-family:"Cormorant Garamond",serif;
+  font-size:34px;font-weight:700;letter-spacing:5px;
+  color:var(--gold2)
+}
+.brand span{color:var(--lavender)}
 .new-chat{
-  padding:13px;background:#eee;color:#111;border:none;
-  border-radius:8px;font-weight:600
+  padding:13px;border:1px solid rgba(217,189,131,.4);
+  border-radius:9px;color:#171525;
+  background:linear-gradient(120deg,#e7d2a7,#c5a975);
+  font-weight:700;transition:.2s
 }
+.new-chat:hover{filter:brightness(1.1);transform:translateY(-1px)}
 .sidebar-label{
-  color:#777;font-size:11px;letter-spacing:2px;text-transform:uppercase
+  color:var(--muted);font-size:10px;
+  letter-spacing:2px;text-transform:uppercase
 }
-.history{display:flex;flex-direction:column;gap:9px;overflow-y:auto}
+.history{display:flex;flex-direction:column;gap:8px;overflow-y:auto}
 .history-item{
-  display:flex;align-items:center;gap:6px;
-  color:#aaa;padding:7px;border-radius:7px;
-  font-size:13px;min-width:0
+  display:flex;align-items:center;gap:5px;
+  color:#aaaec1;padding:7px;border-radius:8px;
+  font-size:12px;min-width:0;border:1px solid transparent
 }
-.history-item:hover,.history-item.active{background:#222;color:white}
+.history-item:hover,.history-item.active{
+  background:rgba(185,166,232,.09);
+  border-color:var(--border);color:white
+}
 .history-title{
   flex:1;min-width:0;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap;
-  cursor:pointer;padding:4px
+  cursor:pointer;padding:5px
 }
 .delete-chat{
-  flex-shrink:0;width:28px;height:28px;
+  flex-shrink:0;width:27px;height:27px;
   background:transparent;border:1px solid transparent;
-  color:#777;border-radius:6px;font-size:16px;
+  color:#858ba5;border-radius:6px;font-size:17px;
   opacity:0;transition:.2s
 }
 .history-item:hover .delete-chat,
 .history-item.active .delete-chat{opacity:1}
 .delete-chat:hover{
-  background:#442222;border-color:#774444;color:#ff7777
+  background:#48252d;border-color:#75404b;color:#ff9da5
 }
-.empty-history{color:#666;font-size:12px;padding:10px 4px}
-.status{margin-top:auto;color:#aaa;font-size:12px}
+.empty-history{color:#666d85;font-size:12px;padding:10px 4px}
+.sidebar-bottom{margin-top:auto}
+.status{color:var(--muted);font-size:11px;display:flex;align-items:center}
 .status-dot{
-  display:inline-block;width:8px;height:8px;background:#55d68b;
-  border-radius:50%;margin-right:7px
+  display:inline-block;width:8px;height:8px;
+  background:var(--green);border-radius:50%;
+  margin-right:8px;box-shadow:0 0 10px rgba(121,217,173,.5)
 }
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
 header{
-  min-height:72px;padding:0 35px;border-bottom:1px solid #222;
-  display:flex;justify-content:space-between;align-items:center;gap:12px
+  min-height:76px;padding:0 34px;
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  background:rgba(10,12,26,.45)
 }
-header h2{font-size:15px;font-weight:500}
-header p{font-size:11px;color:#777;margin-top:5px}
-.header-right{display:flex;align-items:center;gap:12px}
-.model,.voice-toggle,.notification-toggle{
-  border:1px solid #333;border-radius:20px;padding:8px 13px;
-  color:#bbb;font-size:11px;background:#171717;white-space:nowrap
+header h2{font-family:"Cormorant Garamond",serif;font-size:23px;font-weight:600}
+header p{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.5px}
+.header-right{display:flex;align-items:center;gap:9px}
+.model,.voice-toggle,.notification-toggle,.stop-speaking{
+  border:1px solid var(--border);border-radius:20px;
+  padding:8px 12px;color:#c1bdd0;font-size:10px;
+  background:rgba(255,255,255,.035);white-space:nowrap;
+  transition:.2s
 }
-.voice-toggle.active,.notification-toggle.enabled{
-  border-color:#55d68b;color:#55d68b
+.model{color:var(--gold);letter-spacing:1px}
+.voice-toggle.active{
+  border-color:rgba(121,217,173,.5);color:var(--green)
 }
+.notification-toggle.enabled{
+  border-color:rgba(121,217,173,.5);color:var(--green)
+}
+.stop-speaking{display:none;color:var(--red)}
+.stop-speaking.visible{display:block}
 .chat-area{
-  flex:1;overflow-y:auto;padding:30px 8%;
-  display:flex;flex-direction:column;gap:20px
+  flex:1;overflow-y:auto;padding:32px 9%;
+  display:flex;flex-direction:column;gap:20px;
+  scroll-behavior:smooth
 }
-.welcome{margin:auto;text-align:center;max-width:500px}
-.orb{
-  width:75px;height:75px;border:1px solid #555;border-radius:50%;
-  margin:0 auto 25px;display:grid;place-items:center;font-size:25px;
-  box-shadow:0 0 40px #333
+.welcome{margin:auto;text-align:center;max-width:540px;padding:25px 10px}
+.orb-wrap{
+  width:120px;height:120px;margin:0 auto 27px;
+  display:grid;place-items:center;position:relative
 }
-.welcome h1{font-size:32px;margin-bottom:12px;letter-spacing:2px}
-.welcome p{color:#888;line-height:1.7;font-size:14px}
+.orb-ring{
+  position:absolute;inset:4px;border:1px solid rgba(217,189,131,.45);
+  border-radius:50%;animation:rotate 14s linear infinite
+}
+.orb-ring:before{
+  content:"";position:absolute;width:8px;height:8px;
+  background:var(--gold2);border-radius:50%;top:9px;left:15px;
+  box-shadow:0 0 15px var(--gold)
+}
+.orb-ring.two{
+  inset:13px;border-color:rgba(185,166,232,.55);
+  transform:rotate(55deg);animation:rotateBack 19s linear infinite
+}
+.orb-core{
+  width:72px;height:72px;border-radius:50%;
+  display:grid;place-items:center;
+  font-family:"Cormorant Garamond",serif;font-size:34px;
+  color:var(--gold2);
+  background:radial-gradient(circle at 35% 30%,#555079,#24213f 55%,#101426);
+  box-shadow:0 0 35px rgba(158,128,207,.28),inset 0 0 20px rgba(255,255,255,.12);
+  border:1px solid rgba(217,189,131,.45)
+}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@keyframes rotateBack{to{transform:rotate(-360deg)}}
+.welcome h1{
+  font-family:"Cormorant Garamond",serif;
+  font-size:39px;letter-spacing:3px;font-weight:600;
+  color:var(--gold2);margin-bottom:12px
+}
+.welcome p{color:#969bb1;line-height:1.8;font-size:13px}
+.welcome-caption{
+  color:var(--lavender);font-size:9px;
+  letter-spacing:3px;margin-bottom:15px
+}
 .message{
-  max-width:80%;padding:15px 18px;border-radius:12px;
-  line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px
+  max-width:82%;padding:15px 18px;border-radius:13px;
+  line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;
+  font-size:13px;animation:appear .2s ease
 }
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .user{
-  align-self:flex-end;background:#eee;color:#111;
+  align-self:flex-end;color:#211d29;
+  background:linear-gradient(130deg,#eee0c3,#c9b48e);
   border-bottom-right-radius:3px
 }
 .assistant{
-  align-self:flex-start;background:#191919;border:1px solid #303030;
-  border-bottom-left-radius:3px
+  align-self:flex-start;background:rgba(25,27,48,.92);
+  border:1px solid var(--border);border-bottom-left-radius:3px
 }
 .agent-label{
-  display:inline-block;
-  margin-bottom:9px;
-  padding:4px 8px;
-  border:1px solid #3b5145;
-  border-radius:5px;
-  color:#78d9a2;
-  background:#142019;
-  font-size:9px;
-  font-weight:700;
-  letter-spacing:1.2px;
+  display:inline-block;margin-bottom:9px;padding:4px 8px;
+  border:1px solid rgba(121,217,173,.3);border-radius:5px;
+  color:var(--green);background:rgba(20,48,37,.4);
+  font-size:9px;font-weight:700;letter-spacing:1.2px
 }
-.typing,.voice-status{color:#888;font-size:12px;text-align:center}
-.reminder-section{padding:0 8%;display:none}
+.message-tools{display:flex;gap:8px;margin-top:10px}
+.message-tools button{
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);padding:5px 9px;border-radius:6px;font-size:10px
+}
+.message-tools button:hover{color:var(--gold2);border-color:var(--gold)}
+.typing,.voice-status{
+  color:var(--muted);font-size:11px;text-align:center
+}
+.typing{align-self:center;letter-spacing:1px}
+.reminder-section{padding:0 9%;display:none;max-height:150px;overflow-y:auto}
 .reminder-section.visible{display:block}
 .reminder-heading{
-  color:#aaa;font-size:11px;letter-spacing:2px;
+  color:var(--gold);font-size:9px;letter-spacing:2px;
   text-transform:uppercase;margin-bottom:10px
 }
 .reminder-card{
-  background:#171717;border:1px solid #444;border-left:3px solid #e8c66a;
-  border-radius:9px;padding:14px;margin-bottom:9px
+  background:rgba(35,30,44,.8);border:1px solid var(--border);
+  border-left:3px solid var(--gold);border-radius:9px;
+  padding:12px;margin-bottom:8px
 }
-.reminder-title{font-size:14px;overflow-wrap:anywhere}
-.reminder-time{color:#888;font-size:11px;margin-top:6px}
-.reminder-actions{display:flex;gap:8px;margin-top:12px}
+.reminder-title{font-size:12px;overflow-wrap:anywhere}
+.reminder-time{color:var(--muted);font-size:10px;margin-top:5px}
+.reminder-actions{display:flex;gap:8px;margin-top:10px}
 .reminder-actions button{
-  padding:7px 11px;border-radius:6px;font-size:11px;border:1px solid #444
+  padding:6px 10px;border-radius:6px;font-size:10px;
+  border:1px solid var(--border)
 }
-.acknowledge-button{background:#eee;color:#111}
-.dismiss-button{background:#222;color:#ddd}
-.reminder-error{color:#e9a0a0;font-size:11px;margin-top:8px}
-.input-area{padding:15px 8% 20px}
+.acknowledge-button{background:#e5d3ad;color:#211c29}
+.dismiss-button{background:#25243a;color:#ddd}
+.reminder-error{color:#efa0a5;font-size:10px;margin-top:7px}
+.input-area{padding:15px 9% 20px}
 .input-box{
-  display:flex;align-items:flex-end;gap:10px;background:#171717;
-  border:1px solid #333;border-radius:13px;padding:12px
+  display:flex;align-items:flex-end;gap:9px;
+  background:rgba(22,24,43,.95);border:1px solid var(--border);
+  border-radius:14px;padding:12px;
+  box-shadow:0 10px 35px rgba(0,0,0,.15)
 }
+.input-box:focus-within{border-color:rgba(217,189,131,.5)}
 textarea{
-  flex:1;background:transparent;border:none;outline:none;color:white;
-  resize:none;max-height:130px;min-height:25px;font:inherit;padding:5px
+  flex:1;background:transparent;border:none;outline:none;
+  color:var(--text);resize:none;max-height:130px;min-height:26px;
+  font:inherit;font-size:13px;padding:5px
 }
-textarea::placeholder{color:#777}
+textarea::placeholder{color:#737991}
 .send,.mic{
-  border:none;border-radius:8px;padding:10px 14px;font-weight:700
+  border:none;border-radius:9px;padding:10px 14px;
+  font-size:12px;font-weight:700;transition:.2s
 }
-.send{background:#eee;color:#111}
-.mic{background:#292929;color:white;border:1px solid #444}
-.mic.listening{background:#542222;border-color:#ff7777}
-.send:disabled{opacity:.4;cursor:not-allowed}
+.send{
+  background:linear-gradient(120deg,#e7d4ad,#c5a975);
+  color:#211c29
+}
+.send:hover{filter:brightness(1.1)}
+.mic{
+  background:#292941;color:#e2d9f3;
+  border:1px solid rgba(185,166,232,.28)
+}
+.mic:hover{border-color:var(--lavender)}
+.mic.listening{
+  background:#512a3c;border-color:#e98b9c;
+  color:#ffb6c1;animation:pulse 1.2s infinite
+}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(237,136,142,.12)}}
+.voice-status{margin-top:10px;min-height:16px}
+.voice-status.listening{color:#f0a4b2}
+.voice-status.error{color:var(--red)}
 .footer-note{
-  color:#666;text-align:center;font-size:10px;margin-top:10px
+  color:#626981;text-align:center;font-size:9px;margin-top:8px
 }
-@media(max-width:700px){
+@media(max-width:800px){
+  .sidebar{width:220px}
+  .chat-area{padding:25px 5%}
+  .input-area,.reminder-section{padding-left:5%;padding-right:5%}
+  header{padding:0 18px}
+}
+@media(max-width:650px){
   .sidebar{display:none}
-  header{padding:0 12px}
-  header h2{font-size:13px}
+  header{padding:0 12px;min-height:66px}
+  header h2{font-size:19px}
   .header-right{gap:5px}
-  .chat-area{padding:20px 18px}
+  .chat-area{padding:20px 15px}
   .input-area{padding:12px}
-  .reminder-section{padding:0 18px}
-  .welcome h1{font-size:25px}
+  .reminder-section{padding:0 15px}
+  .welcome h1{font-size:30px}
   .model{display:none}
-  .message{max-width:92%}
-  .input-box{gap:6px}
+  .message{max-width:94%}
+  .input-box{gap:6px;padding:9px}
   .send,.mic{padding:10px}
-  .voice-toggle,.notification-toggle{padding:7px 8px}
+  .voice-toggle,.notification-toggle,.stop-speaking{padding:7px 8px;font-size:9px}
+  .orb-wrap{transform:scale(.85);margin-bottom:15px}
 }
 </style>
 </head>
@@ -168,12 +282,11 @@ textarea::placeholder{color:#777}
 <body>
 <aside class="sidebar">
   <div class="brand">JARVIS<span>.</span></div>
-  <button class="new-chat" id="newChat">+ New Conversation</button>
+  <button class="new-chat" id="newChat">＋ New Conversation</button>
   <div class="sidebar-label">Recent conversations</div>
   <div class="history" id="history"></div>
-  <div class="status">
-    <span class="status-dot"></span>
-    Assistant interface ready
+  <div class="sidebar-bottom">
+    <div class="status"><span class="status-dot"></span>Assistant interface ready</div>
   </div>
 </aside>
 
@@ -181,44 +294,50 @@ textarea::placeholder{color:#777}
   <header>
     <div>
       <h2>Personal AI Workspace</h2>
-      <p>Your assistant. Your workspace.</p>
+      <p>YOUR INTELLIGENCE. YOUR ASSISTANT.</p>
     </div>
     <div class="header-right">
-      <div class="model">GEMINI AI</div>
-      <button class="notification-toggle" id="notificationToggle">
-        Enable Notifications
-      </button>
+      <div class="model">✦ GEMINI AI</div>
+      <button class="notification-toggle" id="notificationToggle">Enable Notifications</button>
+      <button class="stop-speaking" id="stopSpeaking">Stop audio</button>
       <button class="voice-toggle active" id="voiceToggle">Voice: ON</button>
     </div>
   </header>
 
   <section class="chat-area" id="chatArea">
     <div class="welcome" id="welcome">
-      <div class="orb">J</div>
+      <div class="orb-wrap">
+        <div class="orb-ring"></div>
+        <div class="orb-ring two"></div>
+        <div class="orb-core">J</div>
+      </div>
+      <div class="welcome-caption">YOUR PERSONAL INTELLIGENCE</div>
       <h1>HOW CAN I HELP?</h1>
-      <p>I'm JARVIS, your personal AI assistant.
+      <p>I'm JARVIS, your personal AI assistant.<br>
       Let's think, build and get things done together.</p>
     </div>
   </section>
 
   <section class="reminder-section" id="reminderSection">
-    <div class="reminder-heading">Due reminders</div>
+    <div class="reminder-heading">✦ Due reminders</div>
     <div id="reminderList"></div>
   </section>
 
   <section class="input-area">
     <div class="input-box">
       <textarea id="messageInput" placeholder="Message JARVIS..." rows="1"></textarea>
-      <button class="mic" id="micButton" title="Speak to JARVIS">🎙</button>
+      <button class="mic" id="micButton" title="Speak to JARVIS" aria-label="Start voice input">🎙</button>
       <button class="send" id="sendButton">Send ↑</button>
     </div>
-    <p class="voice-status" id="voiceStatus">Voice assistant ready</p>
+    <p class="voice-status" id="voiceStatus" aria-live="polite">✦ Voice assistant ready</p>
     <p class="footer-note">JARVIS can make mistakes. Verify important information.</p>
   </section>
 </main>
 
 <script>
-// Use the same origin as the frontend instead of hardcoding localhost.
+"use strict";
+
+// Preserve same-origin API connections.
 const API_URL = window.location.origin;
 
 const chatArea = document.getElementById("chatArea");
@@ -229,48 +348,59 @@ const historyBox = document.getElementById("history");
 const micButton = document.getElementById("micButton");
 const voiceToggle = document.getElementById("voiceToggle");
 const voiceStatus = document.getElementById("voiceStatus");
+const stopSpeakingButton = document.getElementById("stopSpeaking");
 const notificationToggle = document.getElementById("notificationToggle");
 const reminderSection = document.getElementById("reminderSection");
 const reminderList = document.getElementById("reminderList");
 
+function createSessionId(){
+  if(window.crypto && crypto.randomUUID){
+    return "jarvis-" + crypto.randomUUID();
+  }
+  return "jarvis-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+}
+
 let sessionId = createSessionId();
 let conversations = [];
 
-try {
-  conversations = JSON.parse(
-    localStorage.getItem("jarvis_conversations") || "[]"
-  );
-
-  if (!Array.isArray(conversations)) conversations = [];
-} catch {
+try{
+  const saved = JSON.parse(localStorage.getItem("jarvis_conversations") || "[]");
+  conversations = Array.isArray(saved) ? saved : [];
+}catch{
   conversations = [];
 }
 
 let voiceEnabled = true;
 let recognition = null;
 let isListening = false;
-let speechToSend = "";
+let isSending = false;
 let loadingHistory = false;
+let speechToSend = "";
+let shouldSendVoice = false;
+let activeSpeech = null;
 
 const announcedReminders = new Set();
 const visibleReminders = new Set();
 
-function createSessionId() {
-  return "jarvis-" + crypto.randomUUID();
+function setVoiceStatus(message,type=""){
+  voiceStatus.textContent = message;
+  voiceStatus.className = "voice-status" + (type ? " " + type : "");
 }
 
-function saveConversations() {
-  localStorage.setItem(
-    "jarvis_conversations",
-    JSON.stringify(conversations)
-  );
+function saveConversations(){
+  try{
+    localStorage.setItem("jarvis_conversations",JSON.stringify(conversations));
+  }catch(error){
+    console.warn("Could not save conversation list:",error);
+    setVoiceStatus("Browser storage is full. Conversation list may not persist.","error");
+  }
 }
 
-// CONVERSATION HISTORY AND DELETION
-function renderHistory() {
+// CONVERSATION HISTORY
+function renderHistory(){
   historyBox.replaceChildren();
 
-  if (conversations.length === 0) {
+  if(!conversations.length){
     const empty = document.createElement("div");
     empty.className = "empty-history";
     empty.textContent = "No conversations yet.";
@@ -278,21 +408,17 @@ function renderHistory() {
     return;
   }
 
-  conversations.forEach(conversation => {
+  conversations.forEach(conversation=>{
     const item = document.createElement("div");
     item.className = "history-item";
-
-    if (conversation.id === sessionId) {
-      item.classList.add("active");
-    }
+    if(conversation.id === sessionId) item.classList.add("active");
 
     const title = document.createElement("div");
     title.className = "history-title";
     title.textContent = conversation.title || "Conversation";
-
-    title.addEventListener("click", () => {
+    title.addEventListener("click",()=>{
       stopSpeaking();
-      stopListening();
+      stopListening(false);
       loadConversation(conversation.id);
     });
 
@@ -300,322 +426,384 @@ function renderHistory() {
     deleteButton.className = "delete-chat";
     deleteButton.type = "button";
     deleteButton.title = "Delete conversation";
-    deleteButton.setAttribute("aria-label", "Delete conversation");
+    deleteButton.setAttribute("aria-label","Delete conversation");
     deleteButton.textContent = "×";
-
-    deleteButton.addEventListener("click", event => {
+    deleteButton.addEventListener("click",event=>{
       event.stopPropagation();
       deleteConversation(conversation.id);
     });
 
-    item.append(title, deleteButton);
+    item.append(title,deleteButton);
     historyBox.appendChild(item);
   });
 }
 
-function deleteConversation(id) {
-  const conversation = conversations.find(item => item.id === id);
-  if (!conversation) return;
+function deleteConversation(id){
+  const conversation = conversations.find(item=>item.id === id);
+  if(!conversation) return;
 
   const confirmed = window.confirm(
-    `Delete "${conversation.title || "Conversation"}"?\n\nThis removes its history from this browser. This cannot be undone.`
+    `Delete "${conversation.title || "Conversation"}"?\n\nThis removes its history from this browser.`
   );
+  if(!confirmed) return;
 
-  if (!confirmed) return;
-
-  conversations = conversations.filter(item => item.id !== id);
+  conversations = conversations.filter(item=>item.id !== id);
   saveConversations();
 
-  if (sessionId === id) {
-    startNewChat();
-  } else {
-    renderHistory();
-  }
+  if(sessionId === id) startNewChat();
+  else renderHistory();
 
-  voiceStatus.textContent = "Conversation deleted.";
+  setVoiceStatus("Conversation deleted.");
 }
 
-// MESSAGE DISPLAY
-function addMessage(text, role, metadata = {}) {
+function showWelcome(message="Let's think, build and get things done together."){
+  const welcome = document.createElement("div");
+  welcome.className = "welcome";
+  welcome.id = "welcome";
+
+  const orbWrap = document.createElement("div");
+  orbWrap.className = "orb-wrap";
+  const ring1 = document.createElement("div");
+  ring1.className = "orb-ring";
+  const ring2 = document.createElement("div");
+  ring2.className = "orb-ring two";
+  const core = document.createElement("div");
+  core.className = "orb-core";
+  core.textContent = "J";
+  orbWrap.append(ring1,ring2,core);
+
+  const caption = document.createElement("div");
+  caption.className = "welcome-caption";
+  caption.textContent = "YOUR PERSONAL INTELLIGENCE";
+  const heading = document.createElement("h1");
+  heading.textContent = "HOW CAN I HELP?";
+  const paragraph = document.createElement("p");
+  paragraph.textContent = "I'm JARVIS, your personal AI assistant. " + message;
+
+  welcome.append(orbWrap,caption,heading,paragraph);
+  chatArea.appendChild(welcome);
+}
+
+function addMessage(text,role,metadata={}){
   const welcome = document.getElementById("welcome");
-  if (welcome) welcome.remove();
+  if(welcome) welcome.remove();
 
   const message = document.createElement("div");
-  message.className = `message ${role}`;
+  message.className = "message " + role;
 
-  // Show a specialist label only when the backend identifies one.
-  if (role === "assistant" && metadata.agent) {
+  if(role === "assistant" && metadata.agent){
     const label = document.createElement("div");
     label.className = "agent-label";
-    label.textContent = (
-      metadata.agentName || `${metadata.agent} agent`
-    ).toUpperCase();
-
+    label.textContent = (metadata.agentName || metadata.agent + " agent").toUpperCase();
     message.appendChild(label);
   }
 
   const content = document.createElement("div");
-  content.textContent = text;
-
+  content.textContent = String(text ?? "");
   message.appendChild(content);
+
+  if(role === "assistant"){
+    const tools = document.createElement("div");
+    tools.className = "message-tools";
+
+    const speakButton = document.createElement("button");
+    speakButton.type = "button";
+    speakButton.textContent = "▶ Read aloud";
+    speakButton.addEventListener("click",()=>speakResponse(String(text ?? "")));
+
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.textContent = "Copy";
+    copyButton.addEventListener("click",async()=>{
+      try{
+        await navigator.clipboard.writeText(String(text ?? ""));
+        copyButton.textContent = "Copied!";
+        setTimeout(()=>copyButton.textContent="Copy",1400);
+      }catch{
+        setVoiceStatus("Clipboard access is unavailable in this browser.","error");
+      }
+    });
+
+    tools.append(speakButton,copyButton);
+    message.appendChild(tools);
+  }
+
   chatArea.appendChild(message);
   chatArea.scrollTop = chatArea.scrollHeight;
 }
 
-function startNewChat() {
+function startNewChat(){
   stopSpeaking();
-  stopListening();
-
+  stopListening(false);
   sessionId = createSessionId();
-
-  chatArea.innerHTML = `
-    <div class="welcome" id="welcome">
-      <div class="orb">J</div>
-      <h1>HOW CAN I HELP?</h1>
-      <p>I'm JARVIS, your personal AI assistant.
-      Let's think, build and get things done together.</p>
-    </div>
-  `;
-
+  chatArea.replaceChildren();
+  showWelcome();
   renderHistory();
+  input.value = "";
   input.focus();
+  setVoiceStatus("New conversation ready.");
 }
 
 // SPEECH OUTPUT
-function speakResponse(text) {
-  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+function updateSpeechButton(){
+  stopSpeakingButton.classList.toggle(
+    "visible",
+    !!(window.speechSynthesis && window.speechSynthesis.speaking)
+  );
+}
 
-  window.speechSynthesis.cancel();
+function speakResponse(text){
+  if(!voiceEnabled || !("speechSynthesis" in window)) return;
 
-  const speech = new SpeechSynthesisUtterance(text);
+  stopSpeaking();
+
+  const speech = new SpeechSynthesisUtterance(String(text));
   speech.lang = "en-IN";
   speech.rate = 1;
   speech.pitch = 1;
   speech.volume = 1;
 
   const voices = window.speechSynthesis.getVoices();
-  const indianVoice = voices.find(voice =>
-    voice.lang.toLowerCase().includes("en-in")
-  );
+  const preferredVoice =
+    voices.find(v=>v.lang.toLowerCase() === "en-in") ||
+    voices.find(v=>v.lang.toLowerCase().startsWith("en"));
 
-  if (indianVoice) speech.voice = indianVoice;
+  if(preferredVoice) speech.voice = preferredVoice;
+
+  speech.onstart = ()=>{
+    activeSpeech = speech;
+    updateSpeechButton();
+    setVoiceStatus("JARVIS is speaking...");
+  };
+
+  speech.onend = ()=>{
+    if(activeSpeech === speech) activeSpeech = null;
+    updateSpeechButton();
+    if(!isListening && !isSending) setVoiceStatus("✦ JARVIS is ready.");
+  };
+
+  speech.onerror = ()=>{
+    if(activeSpeech === speech) activeSpeech = null;
+    updateSpeechButton();
+  };
+
+  activeSpeech = speech;
   window.speechSynthesis.speak(speech);
+  updateSpeechButton();
 }
 
-function stopSpeaking() {
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
+function stopSpeaking(){
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  activeSpeech = null;
+  updateSpeechButton();
 }
 
-voiceToggle.addEventListener("click", () => {
+stopSpeakingButton.addEventListener("click",()=>{
+  stopSpeaking();
+  setVoiceStatus("Speech playback stopped.");
+});
+
+voiceToggle.addEventListener("click",()=>{
   voiceEnabled = !voiceEnabled;
   voiceToggle.textContent = voiceEnabled ? "Voice: ON" : "Voice: OFF";
-  voiceToggle.classList.toggle("active", voiceEnabled);
+  voiceToggle.classList.toggle("active",voiceEnabled);
 
-  if (!voiceEnabled) {
+  if(!voiceEnabled){
     stopSpeaking();
-    voiceStatus.textContent = "Spoken replies turned off";
-  } else {
-    voiceStatus.textContent = "Spoken replies turned on";
+    setVoiceStatus("Spoken replies turned off. Microphone input remains available.");
+  }else{
+    setVoiceStatus("Spoken replies turned on.");
   }
 });
 
-// SEND CHAT MESSAGE
-async function sendMessage() {
-  const message = input.value.trim();
+// CHAT REQUEST
+async function sendMessage(){
+  const currentMessage = input.value.trim();
 
-  if (!message || sendButton.disabled || loadingHistory) return;
-
-  const currentMessage = message;
+  if(!currentMessage || isSending || loadingHistory) return;
 
   stopSpeaking();
-  addMessage(currentMessage, "user");
+  if(isListening) stopListening(false);
+
+  isSending = true;
+  addMessage(currentMessage,"user");
 
   input.value = "";
   input.style.height = "auto";
   sendButton.disabled = true;
+  micButton.disabled = true;
 
   const typing = document.createElement("div");
   typing.className = "typing";
-  typing.textContent = "JARVIS is thinking...";
+  typing.textContent = "✦ JARVIS is thinking...";
   chatArea.appendChild(typing);
+  chatArea.scrollTop = chatArea.scrollHeight;
 
-  try {
-    const response = await fetch(`${API_URL}/api/chat`, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
-        message: currentMessage,
-        sessionId
-      })
+  try{
+    const response = await fetch(`${API_URL}/api/chat`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:currentMessage,sessionId})
     });
 
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(data.error || "Unable to contact JARVIS.");
+    let data;
+    try{
+      data = await response.json();
+    }catch{
+      throw new Error("The server returned an invalid response.");
     }
 
-    // Specialist responses carry agent metadata from the backend.
+    if(!response.ok || !data.success){
+      throw new Error(data.error || `JARVIS request failed (${response.status}).`);
+    }
+
+    const reply = typeof data.reply === "string"
+      ? data.reply
+      : "I received a response, but it was empty.";
+
     const agentMetadata =
       data.type === "specialist_agent" && data.agent
-        ? {
-            agent: data.agent,
-            agentName: data.agentName
-          }
+        ? {agent:data.agent,agentName:data.agentName}
         : {};
 
-    addMessage(data.reply, "assistant", agentMetadata);
-    speakResponse(data.reply);
+    addMessage(reply,"assistant",agentMetadata);
 
-    let conversation = conversations.find(
-      item => item.id === sessionId
-    );
-
-    if (!conversation) {
+    let conversation = conversations.find(item=>item.id === sessionId);
+    if(!conversation){
       conversation = {
-        id: sessionId,
-        title: currentMessage.slice(0, 35)
+        id:sessionId,
+        title:currentMessage.slice(0,35) || "Conversation"
       };
-
       conversations.unshift(conversation);
     }
 
     saveConversations();
     renderHistory();
 
-    if (data.type === "specialist_agent") {
-      voiceStatus.textContent =
-        `${data.agentName || "Specialist Agent"} handled your request.`;
-    } else {
-      voiceStatus.textContent = "JARVIS is ready.";
+    if(data.type === "specialist_agent"){
+      setVoiceStatus(`${data.agentName || "Specialist agent"} handled your request.`);
+    }else{
+      setVoiceStatus("✦ JARVIS is ready.");
     }
 
-  } catch (error) {
+    speakResponse(reply);
+
+  }catch(error){
     addMessage(
       "Connection error: " + error.message +
-      "\nMake sure the JARVIS backend is running.",
+      "\n\nCheck that the JARVIS backend is running.",
       "assistant"
     );
-  } finally {
+    setVoiceStatus("Unable to complete request. Check your connection.","error");
+  }finally{
     typing.remove();
+    isSending = false;
     sendButton.disabled = false;
+    micButton.disabled = !recognition;
     input.focus();
   }
 }
 
 // LOAD SAVED CONVERSATION
-async function loadConversation(id) {
-  if (!id || loadingHistory) return;
+async function loadConversation(id){
+  if(!id || loadingHistory || isSending) return;
 
   loadingHistory = true;
   sendButton.disabled = true;
+  micButton.disabled = true;
 
-  try {
+  try{
     const response = await fetch(
       `${API_URL}/api/history/${encodeURIComponent(id)}`
     );
-
     const data = await response.json();
 
-    if (!response.ok) {
-      throw new Error(data.error || "Could not load conversation.");
-    }
+    if(!response.ok) throw new Error(data.error || "Could not load conversation.");
 
-    const messages = Array.isArray(data.messages)
-      ? data.messages
-      : [];
-
+    const messages = Array.isArray(data.messages) ? data.messages : [];
     sessionId = id;
     chatArea.replaceChildren();
 
-    if (messages.length === 0) {
-      chatArea.innerHTML = `
-        <div class="welcome" id="welcome">
-          <div class="orb">J</div>
-          <h1>HOW CAN I HELP?</h1>
-          <p>This conversation doesn't have any messages yet.</p>
-        </div>
-      `;
-    } else {
-      messages.forEach(message => {
+    if(!messages.length){
+      showWelcome("This conversation doesn't have any messages yet.");
+    }else{
+      messages.forEach(message=>{
         const role = message.role === "user" ? "user" : "assistant";
         const content = message.content || message.message || "";
-
-        if (content) addMessage(content, role);
+        if(content) addMessage(content,role);
       });
     }
 
     renderHistory();
+    setVoiceStatus("Conversation loaded.");
 
-  } catch (error) {
-    console.error("Conversation history error:", error);
-    voiceStatus.textContent =
-      "Unable to load conversation: " + error.message;
-  } finally {
+  }catch(error){
+    console.error("Conversation history error:",error);
+    setVoiceStatus("Unable to load conversation: " + error.message,"error");
+  }finally{
     loadingHistory = false;
     sendButton.disabled = false;
+    micButton.disabled = !recognition;
   }
 }
 
 // NOTIFICATIONS
-function updateNotificationButton() {
-  if (!("Notification" in window)) {
+function updateNotificationButton(){
+  if(!("Notification" in window)){
     notificationToggle.textContent = "Notifications Unsupported";
     notificationToggle.disabled = true;
     return;
   }
 
-  if (Notification.permission === "granted") {
+  if(Notification.permission === "granted"){
     notificationToggle.textContent = "Notifications: ON";
     notificationToggle.classList.add("enabled");
-  } else if (Notification.permission === "denied") {
+  }else if(Notification.permission === "denied"){
     notificationToggle.textContent = "Notifications Blocked";
     notificationToggle.classList.remove("enabled");
-  } else {
+  }else{
     notificationToggle.textContent = "Enable Notifications";
     notificationToggle.classList.remove("enabled");
   }
 }
 
-notificationToggle.addEventListener("click", async () => {
-  if (!("Notification" in window)) return;
+notificationToggle.addEventListener("click",async()=>{
+  if(!("Notification" in window)) return;
 
-  const permission = await Notification.requestPermission();
-  updateNotificationButton();
+  try{
+    const permission = await Notification.requestPermission();
+    updateNotificationButton();
 
-  if (permission === "granted") {
-    voiceStatus.textContent = "JARVIS notifications enabled.";
-    checkDueReminders();
-  } else {
-    voiceStatus.textContent = "Notification permission was not granted.";
+    if(permission === "granted"){
+      setVoiceStatus("JARVIS notifications enabled.");
+      checkDueReminders();
+    }else{
+      setVoiceStatus("Notification permission was not granted.");
+    }
+  }catch(error){
+    setVoiceStatus("Could not enable notifications: " + error.message,"error");
   }
 });
 
-function notifyReminder(reminder) {
-  if (
-    !("Notification" in window) ||
-    Notification.permission !== "granted"
-  ) return;
+function notifyReminder(reminder){
+  if(!("Notification" in window) || Notification.permission !== "granted") return;
 
-  const notification = new Notification("JARVIS Reminder", {
-    body: reminder.title,
-    tag: `jarvis-reminder-${reminder.id}`,
-    requireInteraction: true
+  const notification = new Notification("JARVIS Reminder",{
+    body:reminder.title || "A reminder is due.",
+    tag:`jarvis-reminder-${reminder.id}`,
+    requireInteraction:true
   });
 
-  notification.onclick = () => {
+  notification.onclick = ()=>{
     window.focus();
     notification.close();
   };
 }
 
-// REMINDER DISPLAY
-function renderReminder(reminder) {
+// REMINDERS
+function renderReminder(reminder){
   const id = String(reminder.id);
-
-  if (visibleReminders.has(id)) return;
+  if(visibleReminders.has(id)) return;
 
   visibleReminders.add(id);
   reminderSection.classList.add("visible");
@@ -632,9 +820,10 @@ function renderReminder(reminder) {
   time.className = "reminder-time";
 
   const dueAt = reminder.due_at || reminder.dueAt;
+  const parsedDate = dueAt ? new Date(dueAt) : null;
 
-  time.textContent = dueAt
-    ? "Scheduled: " + new Date(dueAt).toLocaleString()
+  time.textContent = parsedDate && !Number.isNaN(parsedDate.getTime())
+    ? "Scheduled: " + parsedDate.toLocaleString()
     : "Due now";
 
   const actions = document.createElement("div");
@@ -651,32 +840,30 @@ function renderReminder(reminder) {
   const error = document.createElement("div");
   error.className = "reminder-error";
 
-  acknowledgeButton.addEventListener("click", () =>
-    updateReminder(id, "acknowledge", card, error)
-  );
+  acknowledgeButton.addEventListener("click",()=>{
+    updateReminder(id,"acknowledge",card,error);
+  });
+  dismissButton.addEventListener("click",()=>{
+    updateReminder(id,"dismiss",card,error);
+  });
 
-  dismissButton.addEventListener("click", () =>
-    updateReminder(id, "dismiss", card, error)
-  );
-
-  actions.append(acknowledgeButton, dismissButton);
-  card.append(title, time, actions, error);
+  actions.append(acknowledgeButton,dismissButton);
+  card.append(title,time,actions,error);
   reminderList.appendChild(card);
 }
 
-async function updateReminder(id, action, card, errorElement) {
+async function updateReminder(id,action,card,errorElement){
   const buttons = card.querySelectorAll("button");
-  buttons.forEach(button => button.disabled = true);
+  buttons.forEach(button=>button.disabled=true);
 
-  try {
+  try{
     const response = await fetch(
       `${API_URL}/api/reminders/${encodeURIComponent(id)}/${action}`,
-      {method: "PATCH"}
+      {method:"PATCH"}
     );
-
     const data = await response.json();
 
-    if (!response.ok || !data.success) {
+    if(!response.ok || !data.success){
       throw new Error(data.error || "Could not update reminder.");
     }
 
@@ -684,57 +871,54 @@ async function updateReminder(id, action, card, errorElement) {
     announcedReminders.delete(String(id));
     card.remove();
 
-    if (reminderList.children.length === 0) {
+    if(reminderList.children.length === 0){
       reminderSection.classList.remove("visible");
     }
 
-    voiceStatus.textContent =
-      action === "acknowledge"
-        ? "Reminder acknowledged."
-        : "Reminder dismissed.";
+    setVoiceStatus(action === "acknowledge"
+      ? "Reminder acknowledged."
+      : "Reminder dismissed."
+    );
 
-  } catch (error) {
+  }catch(error){
     errorElement.textContent = error.message;
-    buttons.forEach(button => button.disabled = false);
+    buttons.forEach(button=>button.disabled=false);
   }
 }
 
 let checkingReminders = false;
 
-async function checkDueReminders() {
-  if (checkingReminders) return;
+async function checkDueReminders(){
+  if(checkingReminders) return;
   checkingReminders = true;
 
-  try {
+  try{
     const response = await fetch(`${API_URL}/api/reminders/due`);
     const data = await response.json();
 
-    if (!response.ok || !data.success) {
+    if(!response.ok || !data.success){
       throw new Error(data.error || "Reminder check failed.");
     }
 
-    const reminders = Array.isArray(data.reminders)
-      ? data.reminders
-      : [];
+    const reminders = Array.isArray(data.reminders) ? data.reminders : [];
 
-    reminders.forEach(reminder => {
+    reminders.forEach(reminder=>{
       const id = String(reminder.id);
-
       renderReminder(reminder);
 
-      if (!announcedReminders.has(id)) {
+      if(!announcedReminders.has(id)){
         announcedReminders.add(id);
         notifyReminder(reminder);
 
-        if (voiceEnabled) {
-          speakResponse(`Reminder. ${reminder.title}`);
+        if(voiceEnabled && !isSending && !isListening){
+          speakResponse("Reminder. " + (reminder.title || "You have a reminder."));
         }
       }
     });
 
-  } catch (error) {
-    console.error("JARVIS reminder check:", error);
-  } finally {
+  }catch(error){
+    console.error("JARVIS reminder check:",error);
+  }finally{
     checkingReminders = false;
   }
 }
@@ -743,117 +927,129 @@ async function checkDueReminders() {
 const SpeechRecognition =
   window.SpeechRecognition || window.webkitSpeechRecognition;
 
-if (SpeechRecognition) {
+if(SpeechRecognition){
   recognition = new SpeechRecognition();
   recognition.lang = "en-IN";
   recognition.continuous = false;
   recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
 
-  recognition.onstart = () => {
+  recognition.onstart = ()=>{
     isListening = true;
     speechToSend = "";
+    shouldSendVoice = true;
     micButton.classList.add("listening");
     micButton.textContent = "■";
-    voiceStatus.textContent = "Listening... Speak now";
+    micButton.title = "Stop listening";
+    setVoiceStatus("● Listening... Speak now","listening");
   };
 
-  recognition.onresult = event => {
+  recognition.onresult = event=>{
     let finalTranscript = "";
     let interimTranscript = "";
 
-    for (let i = event.resultIndex; i < event.results.length; i++) {
+    for(let i=event.resultIndex;i<event.results.length;i++){
       const transcript = event.results[i][0].transcript;
-
-      if (event.results[i].isFinal) {
-        finalTranscript += transcript;
-      } else {
-        interimTranscript += transcript;
-      }
+      if(event.results[i].isFinal) finalTranscript += transcript;
+      else interimTranscript += transcript;
     }
 
-    if (finalTranscript) {
-      speechToSend += finalTranscript;
-    }
+    if(finalTranscript) speechToSend += finalTranscript;
 
     input.value = (speechToSend + interimTranscript).trim();
     input.style.height = "auto";
-    input.style.height =
-      Math.min(input.scrollHeight, 130) + "px";
+    input.style.height = Math.min(input.scrollHeight,130) + "px";
   };
 
-  recognition.onerror = event => {
-    voiceStatus.textContent = "Microphone error: " + event.error;
+  recognition.onerror = event=>{
+    shouldSendVoice = false;
+    const messages = {
+      "not-allowed":"Microphone permission denied. Allow microphone access in your browser.",
+      "no-speech":"No speech detected. Try speaking a little louder.",
+      "audio-capture":"No microphone was detected.",
+      "network":"Speech recognition network error. Check your internet connection.",
+      "service-not-allowed":"Speech recognition is unavailable."
+    };
+    setVoiceStatus(messages[event.error] || "Microphone error: " + event.error,"error");
   };
 
-  recognition.onend = () => {
+  recognition.onend = ()=>{
     isListening = false;
     micButton.classList.remove("listening");
     micButton.textContent = "🎙";
+    micButton.title = "Speak to JARVIS";
 
-    if (speechToSend.trim()) {
-      input.value = speechToSend.trim();
-      voiceStatus.textContent =
-        "Voice command received. Sending to JARVIS...";
+    const transcript = speechToSend.trim();
+    const sendRecognizedText = shouldSendVoice && transcript.length > 0;
+    shouldSendVoice = false;
+
+    if(sendRecognizedText){
+      input.value = transcript;
+      setVoiceStatus("Voice command received. Sending to JARVIS...");
       sendMessage();
-    } else {
-      voiceStatus.textContent = "Voice assistant ready";
+    }else if(!transcript){
+      setVoiceStatus("Voice assistant ready.");
     }
   };
 
-} else {
+}else{
   micButton.disabled = true;
-  micButton.title =
-    "Speech recognition is not supported in this browser";
-
-  voiceStatus.textContent =
-    "Speech recognition is not supported in this browser. Try Chrome.";
+  micButton.title = "Speech recognition is not supported in this browser";
+  setVoiceStatus("Speech recognition unavailable. Try Chrome or Edge.","error");
 }
 
-function startListening() {
-  if (!recognition || isListening) return;
+function startListening(){
+  if(!recognition || isListening || isSending || loadingHistory) return;
 
   stopSpeaking();
+  input.value = "";
+  speechToSend = "";
+  shouldSendVoice = true;
 
-  try {
+  try{
     recognition.start();
-  } catch {
-    voiceStatus.textContent =
-      "Unable to start microphone. Please try again.";
+  }catch(error){
+    setVoiceStatus("Unable to start microphone. Try again.","error");
   }
 }
 
-function stopListening() {
-  if (recognition && isListening) recognition.stop();
+function stopListening(sendTranscript=true){
+  if(!recognition || !isListening) return;
+  shouldSendVoice = sendTranscript;
+  recognition.stop();
 }
 
-micButton.addEventListener("click", () => {
-  if (isListening) stopListening();
+micButton.addEventListener("click",()=>{
+  if(isListening) stopListening(true);
   else startListening();
 });
 
 // INPUT EVENTS
-sendButton.addEventListener("click", sendMessage);
+sendButton.addEventListener("click",sendMessage);
 
-input.addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.shiftKey) {
+input.addEventListener("keydown",event=>{
+  if(event.key === "Enter" && !event.shiftKey){
     event.preventDefault();
     sendMessage();
   }
 });
 
-input.addEventListener("input", () => {
+input.addEventListener("input",()=>{
   input.style.height = "auto";
-  input.style.height =
-    Math.min(input.scrollHeight, 130) + "px";
+  input.style.height = Math.min(input.scrollHeight,130) + "px";
 });
 
-newChatButton.addEventListener("click", startNewChat);
+newChatButton.addEventListener("click",startNewChat);
 
 // START JARVIS
 renderHistory();
 updateNotificationButton();
 checkDueReminders();
-setInterval(checkDueReminders, 15000);
+setInterval(checkDueReminders,15000);
+
+if("speechSynthesis" in window){
+  window.speechSynthesis.onvoiceschanged = ()=>{};
+}
 </script>
 </body>
 </html>

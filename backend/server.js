@@ -46,12 +46,13 @@ const PORT = process.env.PORT || 3000;
 const frontendPath = path.join(__dirname, "../frontend");
 
 app.use(express.json({ limit: "20kb" }));
+app.use("/api/windows", require("./jarvis-windows-routes"));
+app.use("/api/memory", require("./jarvis-memory-routes"));
 
 app.use("/api", researchRouter);
 app.use("/api", agentRouter);
 app.use("/api", specialistAgentRouter);
 app.use("/api/task-manager", taskManagerRoutes);
-
 app.use(express.static(frontendPath));
 
 app.get("/task-manager.html", (req, res) => {
@@ -636,3 +637,5 @@ process.on("SIGINT", () => shutdown("SIGINT"));
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 
 module.exports = { app, server };
+
+app.get('/dashboard.html', (req, res) => res.sendFile(path.join(frontendPath, 'dashboard.html')));

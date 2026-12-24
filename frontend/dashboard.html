@@ -3,389 +3,282 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JARVIS | Command Centre</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS — Celestial Command</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Orbitron:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root {
-    --bg:#090909;
-    --panel:#111;
-    --panel2:#151515;
-    --border:#252525;
-    --text:#f2f2f2;
-    --muted:#858585;
-    --soft:#bdbdbd;
-    --green:#a4d6ae;
-    --red:#e18c8c;
+:root{
+ --bg:#0b0b17;--panel:rgba(24,21,37,.78);--panel2:#191627;
+ --gold:#d7bd8b;--gold2:#f0dfb7;--lav:#b9a7dc;
+ --silver:#c5c7dc;--muted:#9691a9;--white:#f3eee9;
+ --line:rgba(215,189,139,.17);--green:#91cbb3;--red:#d98b9a;
 }
 *{box-sizing:border-box}
-body{
-    margin:0;background:var(--bg);color:var(--text);
-    font-family:Inter,Segoe UI,Arial,sans-serif;
-}
-.layout{display:flex;min-height:100vh}
-.sidebar{
-    width:235px;background:#0d0d0d;border-right:1px solid var(--border);
-    padding:27px 17px;display:flex;flex-direction:column;gap:28px;
-}
-.brand{font-size:21px;font-weight:700;letter-spacing:4px}
-.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:7px}
-.nav-label{font-size:10px;color:#666;letter-spacing:2px;margin:0 0 10px 9px}
-.nav a{
-    display:block;color:#aaa;text-decoration:none;padding:12px 11px;
-    border-radius:8px;font-size:13px;margin:3px 0;
-}
-.nav a:hover,.nav a.active{background:#1b1b1b;color:white}
-.sidebar-bottom{margin-top:auto;color:#666;font-size:11px;line-height:1.8}
-main{flex:1;min-width:0;padding:32px 38px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:32px}
-.eyebrow{font-size:10px;color:#777;letter-spacing:2px;text-transform:uppercase}
-h1{font-size:27px;margin:8px 0 5px;font-weight:600}
-.subtitle{font-size:13px;color:var(--muted)}
-.status-pill{
-    border:1px solid var(--border);padding:9px 13px;border-radius:30px;
-    color:var(--muted);font-size:11px;white-space:nowrap;
-}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#666;margin-right:7px}
-.dot.online{background:var(--green)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:20px}
-.card{
-    background:var(--panel);border:1px solid var(--border);
-    border-radius:12px;padding:19px;min-width:0;
-}
-.metric-label{font-size:11px;color:var(--muted)}
-.metric-value{font-size:29px;margin:14px 0 5px;font-weight:600}
-.metric-note{font-size:11px;color:#777}
-.section-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:15px;margin-bottom:18px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
-.section-head h2{font-size:14px;font-weight:600;margin:0}
-.section-head a{font-size:11px;color:#999;text-decoration:none}
-.section-head a:hover{color:white}
-.list{display:flex;flex-direction:column;gap:9px}
-.list-item{
-    background:var(--panel2);border:1px solid #202020;border-radius:8px;
-    padding:12px;display:flex;justify-content:space-between;gap:12px;
-    align-items:center;font-size:12px;
-}
-.item-title{color:#ddd;overflow-wrap:anywhere}
-.item-meta{font-size:10px;color:#777;margin-top:5px}
-.tag{font-size:10px;color:#aaa;border:1px solid #333;border-radius:20px;padding:5px 8px;white-space:nowrap}
-.empty{font-size:12px;color:#777;padding:17px 4px}
-.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.quick-link{
-    display:block;text-decoration:none;color:var(--text);
-    background:var(--panel);border:1px solid var(--border);
-    border-radius:10px;padding:17px;transition:.2s;
-}
-.quick-link:hover{background:#191919;border-color:#555;transform:translateY(-2px)}
-.quick-icon{font-size:19px;margin-bottom:13px}
-.quick-title{font-size:12px;font-weight:600}
-.quick-desc{font-size:10px;color:#777;margin-top:6px;line-height:1.5}
-.footer{font-size:10px;color:#555;margin-top:27px}
-button{
-    background:#eee;color:#111;border:0;border-radius:7px;
-    padding:9px 13px;font-weight:600;font-size:11px;cursor:pointer
-}
-button:hover{background:#ccc}
-@media(max-width:1050px){
-    .grid{grid-template-columns:repeat(2,1fr)}
-    .quick-grid{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:750px){
-    .sidebar{width:62px;padding:20px 8px}
-    .brand{font-size:0;text-align:center}
-    .brand:before{content:"J";font-size:20px}
-    .brand small,.nav-label,.nav a span,.sidebar-bottom{display:none}
-    .nav a{text-align:center;font-size:17px;padding:12px 4px}
-    main{padding:23px 15px}
-    .section-grid{grid-template-columns:1fr}
-    h1{font-size:23px}
-}
-@media(max-width:430px){
-    .grid{gap:8px}
-    .card{padding:13px}
-    .metric-value{font-size:24px}
-    .quick-grid{gap:8px}
-    .quick-link{padding:13px}
-    .status-pill{font-size:0}
-    .status-pill .dot{margin:0}
-}
+body{margin:0;background:
+ radial-gradient(ellipse at 75% 5%,rgba(93,70,122,.23),transparent 37%),
+ radial-gradient(ellipse at 10% 60%,rgba(105,49,77,.14),transparent 36%),
+ linear-gradient(140deg,#0b0b17,#11101e 55%,#100d19);
+ color:var(--white);font-family:"DM Sans",sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.4;
+ background-image:radial-gradient(1px 1px at 10% 15%,#e8d9bd 99%,transparent),
+ radial-gradient(1px 1px at 25% 70%,#b7a8d9 99%,transparent),
+ radial-gradient(1px 1px at 60% 25%,#e8d9bd 99%,transparent),
+ radial-gradient(1px 1px at 85% 65%,#c6b5e6 99%,transparent),
+ radial-gradient(1px 1px at 48% 90%,#e8d9bd 99%,transparent);
+ background-size:230px 210px}
+a{color:inherit;text-decoration:none}button{font:inherit}
+.layout{display:flex;min-height:100vh;position:relative;z-index:1}
+.sidebar{width:238px;flex-shrink:0;padding:27px 17px;background:rgba(12,11,21,.88);
+ border-right:1px solid var(--line);backdrop-filter:blur(22px);position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:12px;padding:3px 9px 31px}
+.brand-icon{width:42px;height:42px;border:1px solid rgba(215,189,139,.55);border-radius:50%;
+ display:grid;place-items:center;color:var(--gold2);font-family:"Cormorant Garamond";font-size:28px;
+ box-shadow:0 0 22px rgba(215,189,139,.13),inset 0 0 14px rgba(215,189,139,.1)}
+.brand-name{font-family:Orbitron;font-size:14px;letter-spacing:3px;color:var(--gold2)}
+.brand-sub{font-size:8px;color:var(--muted);letter-spacing:2px;margin-top:5px}
+.nav-label{font-size:9px;color:#81758f;letter-spacing:2px;padding:17px 11px 9px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;margin:3px 0;border-radius:8px;
+ font-size:11px;color:#aaa3b8;border:1px solid transparent;transition:.25s}
+.nav a:hover,.nav a.active{color:var(--gold2);background:rgba(215,189,139,.07);border-color:var(--line)}
+.nav-icon{width:18px;text-align:center;color:var(--gold);font-size:15px}
+.sidebar-bottom{position:absolute;bottom:22px;left:17px;right:17px;border:1px solid var(--line);
+ border-radius:10px;padding:14px;background:rgba(30,25,42,.65)}
+.sidebar-bottom small{color:var(--muted);font-size:10px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);
+ box-shadow:0 0 9px var(--green);margin-right:8px}
+.main{flex:1;min-width:0;max-width:1650px;margin:auto;padding:29px 34px 45px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.eyebrow{font-size:9px;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+h1{font-family:"Cormorant Garamond",serif;font-size:43px;font-weight:500;letter-spacing:.5px;margin:8px 0 2px}
+.subtitle{font-size:11px;color:var(--muted)}
+.top-right{display:flex;align-items:center;gap:13px}
+.clock{font-family:Orbitron;font-size:10px;color:var(--silver)}
+.status{font-size:9px;letter-spacing:1px;color:var(--green);border:1px solid rgba(145,203,179,.3);
+ border-radius:20px;padding:8px 11px;background:rgba(145,203,179,.05)}
+.hero{position:relative;overflow:hidden;min-height:255px;border:1px solid rgba(215,189,139,.28);
+ border-radius:15px;padding:29px 36px;margin-bottom:19px;display:grid;grid-template-columns:1.2fr .8fr;
+ align-items:center;background:linear-gradient(110deg,rgba(35,27,43,.95),rgba(22,20,36,.91) 55%,rgba(48,32,53,.7));
+ box-shadow:0 15px 55px rgba(0,0,0,.18)}
+.hero:after{content:"";position:absolute;width:400px;height:400px;border:1px solid rgba(215,189,139,.13);
+ border-radius:50%;right:-130px;top:-240px;box-shadow:0 0 0 35px rgba(215,189,139,.025),0 0 0 75px rgba(215,189,139,.018)}
+.hero-copy{position:relative;z-index:2}
+.hero-kicker{font-size:9px;color:var(--gold);letter-spacing:2.5px}
+.hero h2{font-family:"Cormorant Garamond",serif;font-size:34px;line-height:1.1;font-weight:500;margin:15px 0 10px}
+.hero p{font-size:11px;line-height:1.8;color:#b4adbd;max-width:430px}
+.hero-version{font-size:8px;color:#8f849c;letter-spacing:2px;margin-top:19px}
+.orb-area{display:grid;place-items:center;min-height:190px;position:relative}
+.orb{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;position:relative;
+ background:radial-gradient(circle at 35% 30%,rgba(237,221,193,.25),rgba(146,115,165,.17) 27%,rgba(24,20,39,.2) 65%);
+ border:1px solid rgba(215,189,139,.65);box-shadow:0 0 30px rgba(215,189,139,.12),inset 0 0 30px rgba(185,167,220,.12);
+ animation:glow 5s ease-in-out infinite}
+.orb:before,.orb:after{content:"";position:absolute;inset:-13px;border:1px solid rgba(215,189,139,.38);
+ border-radius:50%;transform:rotateX(65deg);animation:orbit 18s linear infinite}
+.orb:after{inset:-24px;border-color:rgba(185,167,220,.33);transform:rotateX(70deg) rotateY(35deg);animation:orbit 27s linear infinite reverse}
+.orb-core{width:76px;height:76px;border:1px solid rgba(240,223,183,.7);border-radius:50%;
+ display:grid;place-items:center;color:var(--gold2);font-family:"Cormorant Garamond";font-size:39px;
+ text-shadow:0 0 18px var(--gold);box-shadow:inset 0 0 22px rgba(215,189,139,.13)}
+@keyframes orbit{to{transform:rotateX(65deg) rotateZ(360deg)}}
+@keyframes glow{50%{box-shadow:0 0 45px rgba(215,189,139,.22),inset 0 0 35px rgba(185,167,220,.19)}}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.metric,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+ backdrop-filter:blur(15px);box-shadow:0 9px 30px rgba(0,0,0,.13)}
+.metric{padding:17px 18px;position:relative;overflow:hidden}
+.metric:after{content:"✧";position:absolute;right:14px;top:9px;color:rgba(215,189,139,.19);font-size:24px}
+.metric-label{font-size:8px;letter-spacing:1.7px;color:var(--muted)}
+.metric-value{font-family:"Cormorant Garamond";font-size:32px;color:var(--gold2);margin:10px 0 3px}
+.metric-foot{font-size:9px;color:#8f899d}
+.metric:nth-child(2) .metric-value{color:var(--silver)}
+.metric:nth-child(3) .metric-value{color:var(--lav)}
+.metric:nth-child(4) .metric-value{color:var(--green)}
+.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.panel{padding:19px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:16px}
+.panel-title{font-family:"Cormorant Garamond";font-size:19px;color:var(--gold2)}
+.panel-kicker{font-size:8px;letter-spacing:1.5px;color:var(--muted);margin-top:4px}
+.refresh,.panel-link{font-size:9px;color:var(--gold);border:1px solid var(--line);
+ padding:7px 10px;border-radius:7px;background:transparent;cursor:pointer;white-space:nowrap}
+.refresh:hover,.panel-link:hover{background:rgba(215,189,139,.09)}
+.briefing{padding:13px 15px;border-left:2px solid var(--gold);
+ background:linear-gradient(90deg,rgba(215,189,139,.08),transparent);border-radius:0 8px 8px 0}
+.briefing-title{font-family:"Cormorant Garamond";font-size:20px;color:var(--gold2);margin-bottom:6px}
+.briefing-text{font-size:10px;line-height:1.8;color:#b0a9b8}
+.chip{display:inline-block;font-size:8px;letter-spacing:1px;padding:5px 8px;border-radius:5px;
+ background:rgba(185,167,220,.12);color:var(--lav);margin-top:9px}
+.stat-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(215,189,139,.09);font-size:10px}
+.stat-row:last-child{border:0}.stat-row span:first-child{color:var(--muted)}
+.stat-row strong{color:var(--silver);font-weight:600}
+.track{height:4px;background:#30283b;border-radius:9px;overflow:hidden;margin-top:9px}
+.fill{height:100%;background:linear-gradient(90deg,#9b83b9,var(--gold));border-radius:9px}
+.plan-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.plan-stat{padding:11px 6px;border:1px solid rgba(215,189,139,.1);border-radius:8px;background:rgba(215,189,139,.035);text-align:center}
+.plan-stat strong{display:block;font-family:"Cormorant Garamond";font-size:23px;color:var(--gold2);margin-bottom:3px}
+.plan-stat span{font-size:8px;color:var(--muted);letter-spacing:1px}
+.task-item,.reminder-item,.workflow-item{display:flex;justify-content:space-between;align-items:center;gap:10px;
+ padding:11px 0;border-bottom:1px solid rgba(215,189,139,.09)}
+.task-item:last-child,.reminder-item:last-child,.workflow-item:last-child{border:0}
+.item-title{font-size:10px;font-weight:600;color:#e7e0e7}
+.item-sub{font-size:9px;color:var(--muted);margin-top:5px;line-height:1.5}
+.tag{font-size:8px;letter-spacing:.4px;padding:5px 8px;border-radius:5px;white-space:nowrap;
+ background:rgba(215,189,139,.1);color:var(--gold)}
+.tag.high,.tag.critical{background:rgba(217,139,154,.13);color:#e6a3b0}
+.tag.medium{background:rgba(185,167,220,.13);color:var(--lav)}
+.tag.low{background:rgba(145,203,179,.1);color:var(--green)}
+.empty,.loading{font-size:10px;color:var(--muted);padding:16px 0}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.quick-card{padding:16px;border:1px solid var(--line);border-radius:10px;background:rgba(29,24,39,.72);transition:.25s}
+.quick-card:hover{transform:translateY(-3px);border-color:rgba(215,189,139,.48);box-shadow:0 10px 25px rgba(0,0,0,.2)}
+.quick-icon{font-size:20px;color:var(--gold);margin-bottom:11px}
+.quick-title{font-family:"Cormorant Garamond";font-size:17px;color:var(--gold2)}
+.quick-desc{font-size:9px;color:var(--muted);line-height:1.6;margin-top:5px}
+.footer{text-align:center;color:#766b80;font-size:8px;letter-spacing:2px;padding:28px 0 4px}
+@media(max-width:1000px){.sidebar{width:205px}.main{padding:23px 20px}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.layout{display:block}.sidebar{width:100%;height:auto;position:relative;padding:12px}
+ .brand{padding:3px 7px 10px}.sidebar-bottom{display:none}.nav{display:flex;overflow-x:auto;gap:3px}
+ .nav-label{display:none}.nav a{white-space:nowrap;padding:9px;font-size:10px}
+ .main{padding:19px 13px}.hero{grid-template-columns:1fr;padding:22px;min-height:0}
+ .orb-area{min-height:155px}.orb{width:115px;height:115px}.orb-core{width:60px;height:60px}
+ .grid-two{grid-template-columns:1fr}.clock{display:none}h1{font-size:36px}}
+@media(max-width:430px){.metrics{gap:8px}.metric{padding:12px}.metric-value{font-size:26px}
+ .quick-grid{grid-template-columns:1fr 1fr}.plan-summary{gap:4px}}
 </style>
 </head>
 <body>
 <div class="layout">
-    <aside class="sidebar">
-        <div class="brand">JARVIS<small>PERSONAL INTELLIGENCE</small></div>
+<aside class="sidebar">
+ <div class="brand"><div class="brand-icon">✧</div><div><div class="brand-name">JARVIS</div><div class="brand-sub">PERSONAL INTELLIGENCE</div></div></div>
+ <nav class="nav">
+  <div class="nav-label">WORKSPACE</div>
+  <a class="active" href="/dashboard.html"><span class="nav-icon">✧</span>Command Centre</a>
+  <a href="/index.html"><span class="nav-icon">◉</span>Chat Assistant</a>
+  <a href="/agent.html"><span class="nav-icon">⌘</span>AI Agent</a>
+  <a href="/workflows.html"><span class="nav-icon">↗</span>Workflows</a>
+  <a href="/task-manager.html"><span class="nav-icon">☷</span>Task Manager</a>
+  <div class="nav-label">INTELLIGENCE</div>
+  <a href="/knowledge.html"><span class="nav-icon">◇</span>Knowledge</a>
+  <a href="/knowledge-graph.html"><span class="nav-icon">⌘</span>Knowledge Graph</a>
+  <a href="/research.html"><span class="nav-icon">⌕</span>Research</a>
+  <div class="nav-label">CONTROL</div>
+  <a href="/approvals.html"><span class="nav-icon">✓</span>Approvals</a>
+  <a href="/command.html"><span class="nav-icon">⌁</span>Commands</a>
+  <a href="/workspace.html"><span class="nav-icon">▤</span>Workspace</a>
+ </nav>
+ <div class="sidebar-bottom"><div style="font-size:10px;margin-bottom:8px"><span class="dot"></span>JARVIS SYSTEM</div><small id="sideStatus">Connecting to workspace...</small></div>
+</aside>
 
-        <div class="nav">
-            <p class="nav-label">WORKSPACE</p>
-            <a class="active" href="dashboard.html">◫ <span>Command Centre</span></a>
-            <a href="index.html">◉ <span>Chat Assistant</span></a>
-            <a href="agent.html">⌘ <span>AI Agent</span></a>
-            <a href="workflows.html">↗ <span>Workflows</span></a>
-        </div>
+<main class="main">
+ <header class="topbar">
+  <div><div class="eyebrow">A PRIVATE WORLD OF INTELLIGENCE</div><h1>Command Centre</h1><div class="subtitle">A little universe, entirely under your command.</div></div>
+  <div class="top-right"><span class="clock" id="clock">--:--:--</span><span class="status" id="systemPill">✧ CONNECTING</span></div>
+ </header>
 
-        <div class="nav">
-            <p class="nav-label">INTELLIGENCE</p>
-            <a href="knowledge.html">◇ <span>Knowledge</span></a>
-            <a href="knowledge-graph.html">⌘ <span>Knowledge Graph</span></a>
-            <a href="research.html">⌕ <span>Research</span></a>
-        </div>
+ <section class="hero">
+  <div class="hero-copy">
+   <div class="hero-kicker">✧ YOUR PERSONAL INTELLIGENCE SYSTEM</div>
+   <h2>Good evening.<br>Your world awaits.</h2>
+   <p id="heroMessage">Your personal AI is preparing your workspace, gathering insights and organising your next steps.</p>
+   <div class="hero-version" id="heroVersion">LOCAL WORKSPACE · JARVIS</div>
+  </div>
+  <div class="orb-area"><div class="orb"><div class="orb-core">J</div></div></div>
+ </section>
 
-        <div class="nav">
-            <p class="nav-label">CONTROL</p>
-            <a href="approvals.html">✓ <span>Approvals</span></a>
-            <a href="command.html">⌁ <span>Commands</span></a>
-            <a href="workspace.html">▤ <span>Workspace</span></a>
-        </div>
+ <section class="metrics">
+  <div class="metric"><div class="metric-label">SYSTEM STATUS</div><div class="metric-value" id="systemStatus">--</div><div class="metric-foot">Connection to JARVIS</div></div>
+  <div class="metric"><div class="metric-label">ACTIVE TASKS</div><div class="metric-value" id="activeTasks">--</div><div class="metric-foot">Your current workload</div></div>
+  <div class="metric"><div class="metric-label">COMPLETION RATE</div><div class="metric-value" id="completionRate">--</div><div class="metric-foot">Productivity overview</div></div>
+  <div class="metric"><div class="metric-label">DEADLINE ALERTS</div><div class="metric-value" id="deadlineAlerts">--</div><div class="metric-foot">Reminders to look at</div></div>
+ </section>
 
-        <div class="sidebar-bottom">
-            JARVIS PERSONAL SYSTEM<br>
-            Local workspace · v1.7.0
-        </div>
-    </aside>
+ <section class="grid-two">
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">✧ A note from JARVIS</div><div class="panel-kicker">PROACTIVE INTELLIGENCE</div></div><button class="refresh" onclick="refreshAll()">↻ Refresh</button></div>
+   <div class="briefing"><div class="briefing-title" id="briefingTitle">Gathering your stars...</div><div class="briefing-text" id="briefingText">JARVIS is analysing your workspace.</div><span class="chip" id="briefingPriority">ANALYSING</span></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">The bigger picture</div><div class="panel-kicker">PRODUCTIVITY OVERVIEW</div></div><a class="panel-link" href="/task-manager.html">Tasks ↗</a></div>
+   <div class="stat-row"><span>Total tasks</span><strong id="totalTasks">--</strong></div>
+   <div class="stat-row"><span>Completed</span><strong id="completedTasks">--</strong></div>
+   <div class="stat-row"><span>Average progress</span><strong id="averageProgress">--</strong></div>
+   <div class="track"><div class="fill" id="progressBar" style="width:0%"></div></div>
+  </div>
+ </section>
 
-    <main>
-        <div class="topbar">
-            <div>
-                <div class="eyebrow">PERSONAL AI SYSTEM / OVERVIEW</div>
-                <h1>Command Centre</h1>
-                <div class="subtitle">Your systems, tasks and intelligence in one place.</div>
-            </div>
-            <div class="status-pill" id="systemBadge"><span class="dot" id="statusDot"></span><span id="systemText">CONNECTING</span></div>
-        </div>
+ <section class="grid-two">
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">Today's constellation</div><div class="panel-kicker">YOUR DAILY PLAN</div></div><button class="refresh" onclick="loadPlan()">↻ Refresh</button></div>
+   <div class="plan-summary">
+    <div class="plan-stat"><strong id="planRemaining">--</strong><span>MINUTES LEFT</span></div>
+    <div class="plan-stat"><strong id="planScheduled">--</strong><span>SCHEDULED</span></div>
+    <div class="plan-stat"><strong id="planBlocked">--</strong><span>BLOCKED</span></div>
+   </div>
+   <div id="planList" class="empty">Arranging today's schedule...</div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">Where to next?</div><div class="panel-kicker">RECOMMENDED TASK ORDER</div></div><a class="panel-link" href="/task-manager.html">Explore ↗</a></div>
+   <div id="rankedTasks" class="loading">Finding your next step...</div>
+  </div>
+ </section>
 
-        <section class="grid">
-            <div class="card">
-                <div class="metric-label">SYSTEM STATUS</div>
-                <div class="metric-value" id="systemMetric">—</div>
-                <div class="metric-note">Backend connection</div>
-            </div>
-            <div class="card">
-                <div class="metric-label">ACTIVE TASKS</div>
-                <div class="metric-value" id="taskMetric">—</div>
-                <div class="metric-note">Tasks in your workspace</div>
-            </div>
-            <div class="card">
-                <div class="metric-label">REMINDERS</div>
-                <div class="metric-value" id="reminderMetric">—</div>
-                <div class="metric-note">Saved reminders</div>
-            </div>
-            <div class="card">
-                <div class="metric-label">WORKFLOWS</div>
-                <div class="metric-value" id="workflowMetric">—</div>
-                <div class="metric-note">Recorded workflows</div>
-            </div>
-        </section>
+ <section class="grid-two">
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">A gentle reminder</div><div class="panel-kicker">DEADLINE ALERTS</div></div><a class="panel-link" href="/task-manager.html">Manage ↗</a></div>
+   <div id="reminderList" class="empty">Checking your reminders...</div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">Connected paths</div><div class="panel-kicker">TASK DEPENDENCIES</div></div></div>
+   <div class="stat-row"><span>Total tasks</span><strong id="depTotal">--</strong></div>
+   <div class="stat-row"><span>Ready to start</span><strong id="depReady">--</strong></div>
+   <div class="stat-row"><span>Blocked</span><strong id="depBlocked">--</strong></div>
+   <div class="stat-row"><span>Completed</span><strong id="depCompleted">--</strong></div>
+  </div>
+ </section>
 
-        <section class="section-grid">
-            <div class="card">
-                <div class="section-head">
-                    <h2>Tasks</h2>
-                    <a href="workspace.html">Open workspace ↗</a>
-                </div>
-                <div class="list" id="taskList"><div class="empty">Loading tasks...</div></div>
-            </div>
+ <section class="panel" style="margin-bottom:14px">
+  <div class="panel-head"><div><div class="panel-title">Your little universe of tasks</div><div class="panel-kicker">WORKSPACE TASKS</div></div><a class="panel-link" href="/task-manager.html">Open task manager ↗</a></div>
+  <div id="taskList" class="loading">Loading your tasks...</div>
+ </section>
 
-            <div class="card">
-                <div class="section-head">
-                    <h2>Pending approvals</h2>
-                    <a href="approvals.html">Manage ↗</a>
-                </div>
-                <div class="list" id="approvalList"><div class="empty">Loading approvals...</div></div>
-            </div>
-        </section>
+ <section class="grid-two">
+  <div class="panel"><div class="panel-head"><div><div class="panel-title">Awaiting your approval</div><div class="panel-kicker">CONTROL CENTRE</div></div><a class="panel-link" href="/approvals.html">Manage ↗</a></div><div id="approvalList" class="empty">Checking approvals...</div></div>
+  <div class="panel"><div class="panel-head"><div><div class="panel-title">Things set in motion</div><div class="panel-kicker">RECENT WORKFLOWS</div></div><a class="panel-link" href="/workflows.html">View all ↗</a></div><div id="workflowList" class="empty">Loading workflows...</div></div>
+ </section>
 
-        <section class="section-grid">
-            <div class="card">
-                <div class="section-head">
-                    <h2>Recent workflows</h2>
-                    <a href="workflows.html">View all ↗</a>
-                </div>
-                <div class="list" id="workflowList"><div class="empty">Loading workflows...</div></div>
-            </div>
-
-            <div class="card">
-                <div class="section-head">
-                    <h2>System information</h2>
-                    <button id="refreshButton">Refresh</button>
-                </div>
-                <div class="list" id="systemInfo">
-                    <div class="list-item"><span class="item-title">Assistant</span><span class="tag">JARVIS</span></div>
-                    <div class="list-item"><span class="item-title">Version</span><span class="tag">1.7.0</span></div>
-                    <div class="list-item"><span class="item-title">API</span><span class="tag" id="apiInfo">Checking...</span></div>
-                    <div class="list-item"><span class="item-title">Last refreshed</span><span class="tag" id="lastRefresh">—</span></div>
-                </div>
-            </div>
-        </section>
-
-        <div class="section-head">
-            <h2>Quick access</h2>
-        </div>
-        <section class="quick-grid">
-            <a class="quick-link" href="index.html">
-                <div class="quick-icon">◉</div>
-                <div class="quick-title">Talk to JARVIS</div>
-                <div class="quick-desc">Open your assistant and continue a conversation.</div>
-            </a>
-            <a class="quick-link" href="agent.html">
-                <div class="quick-icon">⌘</div>
-                <div class="quick-title">Launch AI Agent</div>
-                <div class="quick-desc">Turn goals into structured action plans.</div>
-            </a>
-            <a class="quick-link" href="research.html">
-                <div class="quick-icon">⌕</div>
-                <div class="quick-title">Research Centre</div>
-                <div class="quick-desc">Explore and manage research work.</div>
-            </a>
-            <a class="quick-link" href="knowledge.html">
-                <div class="quick-icon">◇</div>
-                <div class="quick-title">Knowledge Library</div>
-                <div class="quick-desc">Access your saved knowledge.</div>
-            </a>
-        </section>
-
-        <div class="footer">JARVIS · PERSONAL INTELLIGENCE SYSTEM · LOCAL DASHBOARD</div>
-    </main>
+ <section class="panel">
+  <div class="panel-head"><div><div class="panel-title">Your shortcuts</div><div class="panel-kicker">A QUICK WAY AROUND YOUR WORLD</div></div></div>
+  <div class="quick-grid">
+   <a class="quick-card" href="/index.html"><div class="quick-icon">◉</div><div class="quick-title">Talk to JARVIS</div><div class="quick-desc">A conversation is always one click away.</div></a>
+   <a class="quick-card" href="/agent.html"><div class="quick-icon">⌘</div><div class="quick-title">AI Agent</div><div class="quick-desc">Turn ideas into structured action plans.</div></a>
+   <a class="quick-card" href="/research.html"><div class="quick-icon">⌕</div><div class="quick-title">Research</div><div class="quick-desc">Explore ideas and discover new things.</div></a>
+   <a class="quick-card" href="/knowledge.html"><div class="quick-icon">◇</div><div class="quick-title">Knowledge</div><div class="quick-desc">Your own growing library of knowledge.</div></a>
+  </div>
+ </section>
+ <div class="footer">JARVIS · A PRIVATE UNIVERSE OF INTELLIGENCE · ✧</div>
+</main>
 </div>
 
 <script>
-const API = "http://localhost:3000";
-
-async function request(path) {
-    const response = await fetch(API + path);
-    if (!response.ok) throw new Error("Request failed: " + path);
-    return response.json();
-}
-
-function getArray(data, possibleKeys = []) {
-    if (Array.isArray(data)) return data;
-    for (const key of possibleKeys) {
-        if (Array.isArray(data?.[key])) return data[key];
-    }
-    return [];
-}
-
-function setText(id, value) {
-    document.getElementById(id).textContent = value;
-}
-
-function makeItem(title, detail, status) {
-    const row = document.createElement("div");
-    row.className = "list-item";
-
-    const left = document.createElement("div");
-    const name = document.createElement("div");
-    name.className = "item-title";
-    name.textContent = title || "Untitled";
-    left.appendChild(name);
-
-    if (detail) {
-        const meta = document.createElement("div");
-        meta.className = "item-meta";
-        meta.textContent = detail;
-        left.appendChild(meta);
-    }
-
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = status || "Saved";
-
-    row.append(left, tag);
-    return row;
-}
-
-function showList(id, items, emptyMessage, mapper) {
-    const container = document.getElementById(id);
-    container.replaceChildren();
-
-    if (!items.length) {
-        const empty = document.createElement("div");
-        empty.className = "empty";
-        empty.textContent = emptyMessage;
-        container.appendChild(empty);
-        return;
-    }
-
-    items.slice(0, 5).forEach(item => container.appendChild(mapper(item)));
-}
-
-function displayStatus(data) {
-    const status = String(data?.status || "online").toLowerCase();
-    const online = status === "online" || status === "running";
-
-    setText("systemMetric", online ? "Online" : status);
-    setText("systemText", online ? "SYSTEM ONLINE" : "SYSTEM STATUS");
-    setText("apiInfo", "Connected");
-    document.getElementById("statusDot").classList.toggle("online", online);
-}
-
-async function loadDashboard() {
-    setText("systemText", "CONNECTING");
-
-    const results = await Promise.allSettled([
-        request("/api/status"),
-        request("/api/tasks"),
-        request("/api/reminders"),
-        request("/api/workflows"),
-        request("/api/agent/approvals")
-    ]);
-
-    const [statusResult, tasksResult, remindersResult, workflowsResult, approvalsResult] = results;
-
-    if (statusResult.status === "fulfilled") {
-        displayStatus(statusResult.value);
-    } else {
-        setText("systemMetric", "Offline");
-        setText("systemText", "API UNAVAILABLE");
-        setText("apiInfo", "Disconnected");
-        document.getElementById("statusDot").classList.remove("online");
-    }
-
-    const tasks = tasksResult.status === "fulfilled"
-        ? getArray(tasksResult.value, ["tasks", "data"])
-        : [];
-
-    const reminders = remindersResult.status === "fulfilled"
-        ? getArray(remindersResult.value, ["reminders", "data"])
-        : [];
-
-    const workflows = workflowsResult.status === "fulfilled"
-        ? getArray(workflowsResult.value, ["workflows", "data"])
-        : [];
-
-    const approvals = approvalsResult.status === "fulfilled"
-        ? getArray(approvalsResult.value, ["approvals", "pending", "executions", "data"])
-        : [];
-
-    setText("taskMetric", tasks.length);
-    setText("reminderMetric", reminders.length);
-    setText("workflowMetric", workflows.length);
-
-    showList("taskList", tasks, "No tasks found.", item =>
-        makeItem(item.title || item.name || item.description,
-            item.dueDate || item.due_date || "",
-            item.status || "Saved")
-    );
-
-    showList("approvalList", approvals, "No pending approvals.", item =>
-        makeItem(item.action || item.actionName || item.name || "Action approval",
-            item.createdAt || item.created_at || "",
-            item.status || "Pending")
-    );
-
-    showList("workflowList", workflows, "No workflows recorded yet.", item =>
-        makeItem(item.goal || item.name || item.id || "Workflow",
-            item.createdAt || item.created_at || "",
-            item.status || "Saved")
-    );
-
-    setText("lastRefresh", new Date().toLocaleTimeString());
-}
-
-document.getElementById("refreshButton").addEventListener("click", loadDashboard);
-loadDashboard();
-setInterval(loadDashboard, 30000);
+const $=id=>document.getElementById(id);
+async function api(path){const r=await fetch(path,{headers:{Accept:"application/json"}});if(!r.ok)throw Error(r.status);return r.json()}
+function arr(d){if(Array.isArray(d))return d;if(!d||typeof d!=="object")return[];for(const k of ["tasks","items","reminders","alerts","workflows","approvals","data","results","rankedTasks","schedule"])if(Array.isArray(d[k]))return d[k];return[]}
+function val(o,keys,f="—"){for(const k of keys)if(o&&o[k]!==undefined&&o[k]!==null)return o[k];return f}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function priority(v){v=String(v||"").toLowerCase();return["critical","high","medium","low"].includes(v)?v:""}
+function rows(id,items,empty,fn){$(id).innerHTML=items.length?items.map(fn).join(""):`<div class="empty">${safe(empty)}</div>`}
+function name(t){return val(t,["title","name"],"Untitled task")}
+function status(t){return val(t,["status","state"],"pending")}
+function pclass(t){return priority(val(t,["priority"],""))}
+async function loadStatus(){try{const d=await api("/api/status");$("systemStatus").textContent=val(d,["status"],"Online");$("systemPill").textContent="✧ SYSTEM ONLINE";$("sideStatus").textContent="Connected · "+val(d,["aiProvider"],"AI ready");$("heroVersion").textContent="LOCAL WORKSPACE · VERSION "+val(d,["version"],"2.0.0");$("heroMessage").textContent="Your JARVIS system is online. Your workspace, intelligence and productivity tools are ready."; }catch(e){$("systemStatus").textContent="Offline";$("systemPill").textContent="✧ DISCONNECTED";$("sideStatus").textContent="Backend unavailable";$("heroMessage").textContent="JARVIS cannot currently reach the local backend. Start the server to reconnect."}}
+async function loadTasks(){try{const ts=arr(await api("/api/task-manager"));const pending=ts.filter(t=>!["completed","done"].includes(String(status(t)).toLowerCase()));$("activeTasks").textContent=pending.length;$("totalTasks").textContent=ts.length;$("completedTasks").textContent=ts.length-pending.length;rows("taskList",ts,"Nothing on your task list just yet.",t=>`<div class="task-item"><div><div class="item-title">${safe(name(t))}</div><div class="item-sub">${safe(val(t,["description"],""))}</div></div><span class="tag ${pclass(t)}">${safe(status(t))}</span></div>`)}catch(e){$("taskList").textContent="Tasks unavailable."}}
+async function loadAnalytics(){try{const d=await api("/api/task-manager/analytics/overall"),x=d.data||d.analytics||d;const rate=Number(val(x,["completionRate","completion_rate","completionPercentage"],0));const avg=Number(val(x,["averageProgress","average_progress","avgProgress"],0));$("completionRate").textContent=Math.round(rate)+"%";$("averageProgress").textContent=Math.round(avg)+"%";$("progressBar").style.width=Math.max(0,Math.min(100,avg))+"%"}catch(e){$("completionRate").textContent="—";$("averageProgress").textContent="—"}}
+async function loadReminders(){try{const items=arr(await api("/api/task-manager/deadline-reminders"));$("deadlineAlerts").textContent=items.length;rows("reminderList",items,"No active deadline alerts. Enjoy the breathing room.",r=>`<div class="reminder-item"><div><div class="item-title">${safe(val(r,["title","taskTitle","message"],"Deadline reminder"))}</div><div class="item-sub">${safe(val(r,["dueAt","deadline","dueDate","due_at"],""))}</div></div><span class="tag ${priority(val(r,["type","priority"],""))}">${safe(val(r,["type","priority"],"ALERT"))}</span></div>`)}catch(e){$("reminderList").textContent="Reminders unavailable."}}
+async function loadPlan(){try{const d=await api("/api/task-manager/planner"),x=d.data||d.plan||d,items=arr(x);$("planRemaining").textContent=val(x,["remainingMinutes","remaining_minutes"],"—");$("planScheduled").textContent=val(x,["scheduledTasks","scheduledCount","scheduled_tasks"],items.length);$("planBlocked").textContent=val(x,["blockedTasks","blockedCount","blocked_tasks"],0);rows("planList",items,"No tasks scheduled for today.",t=>`<div class="task-item"><div><div class="item-title">${safe(name(t))}</div><div class="item-sub">${safe(val(t,["startTime","start","start_time"],""))} ${safe(val(t,["endTime","end","end_time"],""))}</div></div><span class="tag">${safe(val(t,["durationMinutes","duration","estimatedDurationMinutes"],""))} min</span></div>`)}catch(e){$("planList").textContent="Daily plan unavailable."}}
+async function loadRanked(){try{const items=arr(await api("/api/task-manager/intelligence/ranked"));rows("rankedTasks",items,"No recommendations right now.",t=>`<div class="task-item"><div><div class="item-title">${safe(name(t))}</div><div class="item-sub">${safe(val(t,["reason","explanation"],"Recommended by JARVIS"))}</div></div><span class="tag ${pclass(t)}">${safe(val(t,["priority"],"medium"))}</span></div>`)}catch(e){$("rankedTasks").textContent="Task ranking unavailable."}}
+async function loadDependencies(){try{const d=await api("/api/task-manager/dependencies/summary"),x=d.data||d.summary||d;$("depTotal").textContent=val(x,["total","totalTasks","total_tasks"]);$("depReady").textContent=val(x,["readyTasks","ready","ready_tasks"]);$("depBlocked").textContent=val(x,["blockedTasks","blocked","blocked_tasks"]);$("depCompleted").textContent=val(x,["completedTasks","completed","completed_tasks"])}catch(e){}}
+async function loadBriefing(){try{const d=await api("/api/task-manager/proactive/briefing"),x=d.data||d.briefing||d;$("briefingTitle").textContent=val(x,["title","headline","recommendation"],"Your workspace is ready");$("briefingText").textContent=val(x,["message","summary","briefing","description"],"JARVIS is keeping an eye on your productivity.");$("briefingPriority").textContent=String(val(x,["priority","level","type"],"INTELLIGENCE")).toUpperCase()}catch(e){$("briefingTitle").textContent="JARVIS is standing by";$("briefingText").textContent="Your proactive briefing is temporarily unavailable."}}
+async function loadApprovals(){try{const items=arr(await api("/api/agent/approvals"));rows("approvalList",items,"No pending approvals.",a=>`<div class="task-item"><div><div class="item-title">${safe(val(a,["title","action","name"],"Approval request"))}</div><div class="item-sub">${safe(val(a,["description","status"],"Awaiting review"))}</div></div><span class="tag">${safe(val(a,["status"],"pending"))}</span></div>`)}catch(e){$("approvalList").textContent="Approvals unavailable."}}
+async function loadWorkflows(){try{const items=arr(await api("/api/workflows")).slice(0,5);rows("workflowList",items,"No recent workflows.",w=>`<div class="workflow-item"><div><div class="item-title">${safe(val(w,["name","title"],"Workflow"))}</div><div class="item-sub">${safe(val(w,["updatedAt","createdAt","created_at"],""))}</div></div><span class="tag">${safe(val(w,["status"],"unknown"))}</span></div>`)}catch(e){$("workflowList").textContent="Workflows unavailable."}}
+async function refreshAll(){await Promise.allSettled([loadStatus(),loadTasks(),loadAnalytics(),loadReminders(),loadPlan(),loadRanked(),loadDependencies(),loadBriefing(),loadApprovals(),loadWorkflows()])}
+function clock(){$("clock").textContent=new Date().toLocaleTimeString([],{hour12:false})}
+clock();setInterval(clock,1000);refreshAll();
 </script>
 </body>
 </html>
-
